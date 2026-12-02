@@ -1,0 +1,3274 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hufs Club | 동아리와 선배 찾기</title>
+  <style>
+    :root {
+      font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+      color: #182230;
+      background: #f5f7fa;
+      --accent: #2563eb;
+      --accent-dark: #1749bc;
+      --blue-soft: #eaf1ff;
+      --surface: #fff;
+      --subtle: #f2f5f9;
+      --line: #e1e7ef;
+      --muted: #516176;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    body > header { background: var(--surface); border-bottom: 1px solid var(--line); }
+    body > header div, main { max-width: 1040px; margin: auto; padding: 20px 24px; }
+    body > header div, .save-row, .calendar-nav {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    body > header a { color: inherit; text-decoration: none; font-size: 21px; font-weight: 800; }
+    body > header .brand { display: inline-flex; min-width: 0; color: var(--accent); }
+    .brand img { display: block; width: min(184px, 48vw); height: 32px; object-fit: cover; mix-blend-mode: multiply; }
+    body > header .my-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      color: var(--accent-dark); font-size: 14px;
+    }
+    main { padding-bottom: 52px; }
+    h1 { margin: 16px 0 20px; font-size: clamp(24px, 4vw, 36px); letter-spacing: -.04em; }
+    h2 { margin: 24px 0 12px; font-size: 20px; letter-spacing: -.025em; }
+    h3 { font-size: 16px; }
+    p, li { line-height: 1.65; }
+    a { color: var(--accent-dark); overflow-wrap: anywhere; }
+    small, .muted { color: var(--muted); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .list-toggle { width: 100%; margin-top: 8px; }
+    .list-navigation { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 8px; }
+    .horizontal-list {
+      display: grid; grid-auto-flow: column; grid-auto-columns: min(82%, 280px);
+      align-items: stretch; gap: 12px; overflow-x: auto; padding: 8px;
+      scroll-snap-type: x proximity; scroll-padding-inline: 8px;
+    }
+    .horizontal-list > .card { min-width: 0; margin: 0; scroll-snap-align: start; overflow-wrap: anywhere; }
+    .controls, .card, .detail, .results-list {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px;
+    }
+    .card { display: block; color: inherit; text-decoration: none; margin-bottom: 8px; }
+    .card:hover { background: #f0f5ff; border-color: #c9d9fb; }
+    .card strong { display: block; font-size: 16px; margin: 0 0 4px; }
+    .card p { margin: 4px 0; font-size: 14px; }
+    .discovery-list { display: grid; }
+    .discovery-row {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+      gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line);
+    }
+    .discovery-row:last-child { border-bottom: 0; }
+    .discovery-row > a {
+      display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center;
+      gap: 10px; color: inherit; text-decoration: none; overflow-wrap: anywhere;
+    }
+    .discovery-row > a:hover strong { text-decoration: underline; }
+    .discovery-row small { display: block; margin-top: 2px; }
+    .discovery-row .club-mark { width: 40px; height: 40px; }
+    .discovery-avatar {
+      display: grid; place-items: center; width: 40px; height: 40px;
+      border-radius: 50%; background: var(--blue-soft); color: var(--accent-dark); font-weight: 800;
+      flex: none;
+    }
+    .discovery-avatar.has-photo { overflow: hidden; position: relative; }
+    .discovery-avatar.has-photo::before {
+      content: ""; position: absolute; inset: 0 -10%;
+      background-image: var(--portrait-sheet); background-position: var(--portrait-position);
+      background-size: 500% 400%; background-repeat: no-repeat;
+    }
+    .person-heading { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .person-heading .discovery-avatar { width: 72px; height: 72px; }
+    .person-heading h1 { margin: 0; }
+    .person-heading small { display: block; margin-top: 3px; }
+    .horizontal-list .discovery-row {
+      padding: 10px; background: var(--surface); border: 1px solid var(--line);
+      border-radius: 12px; scroll-snap-align: start;
+    }
+    .recommendation-group { margin-top: 16px; }
+    .recommendation-group h3 { margin: 0; }
+    .recommendation-more { display: block; padding: 8px 0; text-align: center; }
+    .row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    button, .tag {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 44px; padding: 7px 13px; border: 1px solid var(--line); border-radius: 9px;
+      background: var(--surface); color: inherit; font: inherit; text-decoration: none; cursor: pointer;
+    }
+    button:hover, .tag:hover { border-color: var(--accent); }
+    button[aria-pressed="true"], button[type="submit"], .primary-action {
+      color: white; background: var(--accent); border-color: var(--accent); font-weight: 700;
+    }
+    .primary-action:hover, button[type="submit"]:hover { background: var(--accent-dark); }
+    .filters { margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--subtle); }
+    .schedule-panel, .filters { font-size: 14px; }
+    .filters button { border-radius: 999px; }
+    .filters .schedule-reset { border-radius: 8px; color: var(--accent-dark); }
+    .schedule-help { display: flex; align-items: center; justify-content: flex-end; margin-top: 12px; }
+    .duration-options { display: flex; gap: 8px; flex-wrap: wrap; }
+    fieldset { margin: 14px 0 0; padding: 0; border: 0; min-width: 0; }
+    legend { margin-bottom: 8px; font-weight: 700; }
+    .recruiting { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; }
+    .recruiting input { width: 17px; height: 17px; accent-color: var(--accent); }
+    .club-search { display: grid; gap: 6px; margin-bottom: 12px; font-size: 14px; font-weight: 700; }
+    .club-search input, .operator-form input, .operator-form textarea, .operator-form select {
+      width: 100%; min-width: 0; padding: 12px; color: inherit; font: inherit;
+      border: 1px solid var(--line); border-radius: 9px; background: var(--subtle);
+    }
+    .search-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .search-modes button { font-size: 14px; }
+    .results-list { padding: 4px 14px; }
+    .results-list .card {
+      border: 0; border-radius: 0; padding: 14px 4px; margin: 0;
+      display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 12px;
+    }
+    .results-list .card + .card { border-top: 1px solid var(--line); }
+    .results-list.horizontal-list > .card {
+      grid-template-columns: auto minmax(0, 1fr);
+      border: 1px solid var(--line); border-radius: 10px; padding: 12px;
+    }
+    .results-list.horizontal-list .status-chip { grid-column: 2; justify-self: start; white-space: normal; }
+    .card-grid {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px;
+      padding: 0; border: 0; background: transparent;
+    }
+    .card-grid > .card, .results-list.card-grid > .card {
+      margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px;
+      overflow-wrap: anywhere;
+    }
+    .results-list.card-grid > .card {
+      grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px;
+    }
+    .results-list.card-grid .status-chip { grid-column: 1; justify-self: start; white-space: normal; }
+    @media (max-width: 850px) {
+      .card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .results-list .empty { padding: 12px 4px; }
+    .club-mark { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 12px;
+      background: var(--blue-soft); color: var(--accent-dark); font-weight: 800; flex-shrink: 0; overflow: hidden; }
+    .status-chip { border-radius: 6px; background: var(--subtle); color: var(--muted); padding: 4px 6px; white-space: nowrap; font-size: 12px; }
+    .status-chip.active { background: var(--blue-soft); color: var(--accent-dark); }
+    .back { display: inline-block; margin: 10px 0 14px; min-height: 30px; text-decoration: none; }
+    .club-page { max-width: 700px; margin-inline: auto; }
+    .club-profile { padding: 20px; }
+    .club-profile h1 { margin: 0 0 5px; font-size: 27px; }
+    .club-profile p { margin: 0 0 8px; }
+    .club-identity { display: flex; align-items: flex-start; gap: 14px; }
+    .club-identity .club-mark { width: 64px; height: 64px; font-size: 20px; }
+    .club-keywords { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .club-keywords span { padding: 3px 7px; border-radius: 6px; background: var(--subtle); }
+    .club-identity > div { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+    .bookmark-button {
+      width: 44px; min-width: 44px; height: 44px; padding: 0;
+      color: var(--accent-dark); border-color: transparent;
+    }
+    .bookmark-button[aria-pressed="true"] { background: var(--blue-soft); color: var(--accent-dark); border-color: transparent; }
+    .bookmark-button[aria-pressed="true"] svg { fill: currentColor; }
+    .club-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 10px 0 16px;
+      border-bottom: 1px solid var(--line); }
+    .club-nav a { padding: 13px 4px; color: var(--muted); text-align: center; text-decoration: none;
+      border-bottom: 3px solid transparent; font-size: 15px; }
+    .club-nav [aria-current="page"] { color: var(--accent-dark); border-color: var(--accent); font-weight: 700; }
+    .club-panel .detail + .detail, .operator-posts { margin-top: 12px; }
+    .detail > :first-child { margin-top: 0; }
+    .club-facts { display: grid; gap: 10px; margin: 0 0 16px; padding: 12px; background: var(--subtle); border-radius: 10px; }
+    .club-facts > div { display: grid; grid-template-columns: 85px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+    .club-facts dt { color: var(--muted); font-size: 13px; }
+    .club-facts dd { margin: 0; font-weight: 700; font-size: 14px; }
+    summary { cursor: pointer; padding-block: 6px; }
+    .activity-post { margin: 0 0 12px; }
+    .post-header { display: flex; align-items: center; gap: 10px; }
+    .post-header .club-mark { width: 40px; height: 40px; border-radius: 50%; font-size: 13px; }
+    .post-header small { display: block; margin-top: 3px; }
+    .activity-post h3 { margin: 14px 0 6px; }
+    .activity-post p { margin: 0; }
+    .club-mark img { width: 100%; height: 100%; object-fit: cover; }
+    .club-mark.club-logo { background: white; }
+    .club-mark.club-logo img { object-fit: contain; }
+    .post-image { display: block; width: 100%; max-height: 420px; object-fit: contain; background: var(--subtle); border-radius: 10px; margin-top: 14px; }
+    .post-media { margin: 0; }
+    .post-media figcaption { margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .post-comments { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 8px; }
+    .post-comments summary { color: var(--accent-dark); font-weight: 700; }
+    .comment-list { display: grid; gap: 10px; list-style: none; padding: 0; margin: 10px 0 14px; }
+    .comment-list li { background: var(--subtle); border-radius: 10px; padding: 9px 12px; }
+    .comment-list small { margin-left: 6px; }
+    .image-editor { margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+    .image-editor .image-preview { display: block; width: 120px; max-width: 100%; max-height: 90px; object-fit: contain; object-position: left; margin-bottom: 8px; }
+    .image-editor .image-remove { display: flex; align-items: center; gap: 6px; font-weight: 400; margin-top: 8px; }
+    .image-editor .image-remove input { width: auto; accent-color: var(--accent); }
+    .operator-form { display: grid; gap: 12px; }
+    .operator-form label { display: grid; gap: 6px; font-weight: 700; }
+    .operator-form textarea { resize: vertical; }
+    .operator-form [role="status"]:empty, .operator-posts [role="status"]:empty { display: none; }
+    .profile-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .role-page { max-width: 720px; margin: 28px auto; }
+    .operator-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
+    .operator-actions .card { margin: 0; }
+    .operator-actions .card p { color: var(--muted); }
+    .operator-heading, .operator-edit-nav {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px;
+    }
+    .operator-heading { justify-content: space-between; margin-bottom: 16px; }
+    .operator-heading h1 { margin: 0; }
+    .operator-edit-nav { gap: 8px; margin-bottom: 16px; }
+    .operator-fields { display: grid; gap: 12px; }
+    .operator-fields h2, .operator-posts h2 { margin: 0; }
+    .operator-posts { display: grid; gap: 12px; margin-top: 24px; }
+    [data-operator-section] { scroll-margin-top: 16px; }
+    .operator-club-list { max-width: none; }
+    .operator-club-list .card-grid {
+      grid-template-columns: repeat(5, minmax(120px, 1fr));
+      overflow-x: auto;
+      padding: 4px;
+    }
+    .operator-club-list .card { display: grid; align-content: start; gap: 8px; }
+    .operator-club-list .club-mark { width: 100%; height: 84px; }
+    .operator-club-list .club-mark img { object-fit: contain; }
+    .operator-club-list .card strong { margin: 0; }
+    #app:has(.role-selection) { padding-block: 0; }
+    .role-selection {
+      min-height: calc(100dvh - 68px);
+      display: grid; align-content: center;
+      max-width: 900px; width: 100%; margin: 0 auto; padding-block: 32px; text-align: center;
+    }
+    .role-illustration { display: block; width: clamp(64px, 12vw, 104px); height: auto; }
+    .role-selection h1 { margin: 0 0 20px; }
+    .role-selection .card {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px;
+      min-height: clamp(132px, 20dvh, 190px); margin: 0; text-align: left;
+    }
+    .role-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; }
+    .save-row > :first-child { min-width: 0; }
+    .save-button { white-space: nowrap; }
+    .my-page { max-width: 820px; margin-inline: auto; }
+    .saved-list { list-style: none; margin: 0; padding: 0; }
+    .saved-list li { padding: 8px 0; }
+    .saved-list li + li { border-top: 1px solid var(--line); }
+    .calendar-nav { margin-bottom: 12px; }
+    .calendar-scroll { overflow-x: auto; padding: 2px; }
+    .calendar-grid, .calendar-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+    .calendar-grid { min-width: 420px; }
+    .calendar-week { grid-column: 1 / -1; padding-bottom: 5px; }
+    .calendar-weekday { text-align: center; font-size: 13px; color: var(--muted); }
+    .calendar-day { min-height: 32px; background: var(--subtle); border-radius: 5px; padding: 4px 6px; font-size: 12px; }
+    .calendar-day[aria-current="date"] { outline: 1px solid var(--accent); }
+    .calendar-event {
+      min-width: 0; padding: 5px 7px; border-inline-start: 3px solid hsl(var(--event-hue) 65% 42%);
+      border-radius: 5px; background: hsl(var(--event-hue) 72% 90%); color: #182230;
+      font-size: 12px; font-weight: 700; text-decoration: none;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .calendar-event:hover { text-decoration: underline; }
+    @media (max-width: 680px) {
+      body > header div, main { padding-inline: 16px; }
+      body > header div { padding-block: 14px; }
+      .role-selection { min-height: calc(100dvh - 56px); }
+      .controls, .club-profile { padding: 12px; }
+      .results-list .card { gap: 8px; }
+      .results-list .club-mark { width: 38px; height: 38px; font-size: 13px; }
+    }
+    @media (max-width: 350px) {
+      .search-modes button { padding-inline: 4px; }
+      .results-list .card .status-chip { grid-column: 2; justify-self: start; }
+    }
+  
+  </style>
+</head>
+<body>
+  <header><div><a class="brand" href="#home"><img src="images/logo-hufs-club.png" width="184" height="32" alt="HUFS CLUB"></a><a class="my-link" href="#my" hidden><img src="images/club-profile.png" width="28" height="28" alt="">마이페이지</a></div></header>
+  <main id="app"></main>
+
+  <script>
+    // 화면 동작을 확인하기 위한 샘플 데이터
+    const jobCategories = [
+      "기획/경영", "마케팅/광고", "IT/개발", "디자인", "영업/CS", "생산/제조",
+      "금융", "미디어/콘텐츠", "물류/유통", "교육", "기타"
+    ];
+
+    const industryCategories = [
+      "금융/보험", "미디어/엔터", "유통/커머스", "패션/뷰티", "교육", "공공/ESG", "국제"
+    ];
+
+    const clubTypes = ["전체", "중앙동아리", "학과/단과대동아리", "대학연합동아리", "학회", "교내 지부", "교내 자치기구"];
+    const scheduleOptions = ["정기모집", "상시모집", "동방보유", "회비없음"];
+    const durationLabels = ["0학기", "1학기", "2학기", "3학기"];
+
+    const clubs = [
+      {
+        id: "pirogramming-26", type: "대학연합동아리", name: "피로그래밍", searchAlias: "Pirogramming", jobs: ["IT/개발"], sectors: ["교육"],
+        days: ["화", "목", "토"], semesters: null, duration: "약 2개월", options: ["정기모집"],
+        recruitingFrom: "2026-11-20T00:00:00+09:00", recruitingUntil: "2026-11-30T00:00:00+09:00",
+        activity: "웹 개발을 배우고 팀 프로젝트로 웹사이트를 만드는 동아리",
+        overview: "전공과 관계없이 웹 개발에 관심 있는 학생이 함께 공부합니다. HTML, CSS, JavaScript, Python, Django, Docker를 익히고, 세션과 과제를 거쳐 팀 프로젝트에서 배운 기술을 적용합니다.",
+        website: "https://pirogramming.com/",
+        recruitment: {
+          cohort: "26기",
+          deadline: "2026년 11월 29일 23:59",
+          eligibility: "전공자·비전공자·복수전공자 모두 지원 가능",
+          openings: "약 30명",
+          location: "서울 강남·공덕 등",
+          audience: [
+            "처음 프로그래밍을 배우거나 웹 개발에 입문하고 싶은 분",
+            "디자인을 직접 구현하거나, 기획·창업 아이디어를 웹으로 실현하고 싶은 분",
+            "다른 전공 분야에 개발을 활용하거나 웹 프로젝트 경험을 쌓고 싶은 분",
+            "겨울방학 동안 세션, 과제, 팀 프로젝트에 성실히 참여할 수 있는 분"
+          ],
+          prerequisites: [
+            ["개인 노트북", "Windows 또는 Mac 노트북을 지참해야 합니다."],
+            ["코딩 테스트", "활동 참여 의지를 확인하며 전공자와 비전공자에게 다른 채점 기준을 적용합니다."],
+            ["회비", "총 20만 원(보증금 10만 원 + 활동비 10만 원). 출석과 과제를 모두 이행하면 보증금을 전액 환급합니다. 과제 미제출이나 잦은 지각은 일부 차감 사유가 될 수 있습니다. 활동비는 워크숍과 대면 행사 등 운영에 사용하며 회계 내역은 공개합니다."]
+          ],
+          contact: { email: "piro26@naver.com", kakao: "@피로그래밍", instagram: "pirogramming_official" },
+          applyUrl: "https://forms.gle/ZvCCrwaH1s4YFz379",
+          schedule: [
+            ["지원 기간", "2026년 11월 20일 00:00~11월 29일 23:59"],
+            ["서류 발표", "12월 2일 22:00 · 홈페이지"],
+            ["면접", "12월 5~6일 · 서류 합격자에게 별도 안내"],
+            ["최종 발표", "12월 11일 20:00 · 홈페이지"]
+          ],
+          activities: [
+            ["정기 세션", "2026년 12월 22일~2027년 1월 21일 · 매주 화·목·토 10:00~17:00(점심 1시간) · 주로 화·목 비대면, 토요일 대면(변동 가능)"],
+            ["워크숍", "2026년 12월 19일 16:00 · 대면 필수"],
+            ["해커톤", "2027년 1월 12일 · 대면 필수"],
+            ["1차 아이디어 발표", "1월 16일"],
+            ["2차 아이디어 발표 및 MT", "1월 22~23일 · 대면 필수"],
+            ["팀 프로젝트", "1월 25일~2월 19일"],
+            ["최종 발표", "2월 20일 · 대면 필수"]
+          ]
+        }
+      },
+      {
+        "id": "enactus-hufs-seoul",
+        "type": "중앙동아리",
+        "name": "enactus",
+        "searchAlias": "인액터스",
+        "jobs": [
+          "기획/경영",
+          "마케팅/광고",
+          "영업/CS"
+        ],
+        "sectors": [
+          "유통/커머스"
+        ],
+        "days": [
+          "목"
+        ],
+        "semesters": 2,
+        "duration": "최소 1년(방학 포함)",
+        "meeting": "매주 목요일 19:00 정기회의 · 팀 회의 주 1회 이상(요일 별도)",
+        "options": [],
+        "activity": "기획부터 마케팅과 판매까지 경험하는 실전창업경영학회",
+        "overview": "2008년 창립한 한국외대 서울캠퍼스 실전창업경영학회입니다. 비즈니스 운영과 경영 교육을 바탕으로 사회문제를 다루는 프로젝트를 기획하고 운영합니다.",
+        "instagram": "enactus.hufs.seoul",
+        "projects": [
+          [
+            "포레모레 (foremore)",
+            "폐패러글라이더로 일상용품을 만드는 업사이클링 프로젝트",
+            "https://www.instagram.com/foremore.official/",
+            [
+              "2024.06 하나소셜벤처 유니버시티 우수팀(상위 5%)",
+              "2024.09 한국외대 창업동아리 선정",
+              "2025.01 노트북 파우치 텀블벅 702%",
+              "2025.02 HUFS Start-up Platform 학생창업지원팀 및 한국장학재단 창업입주기업 선정",
+              "2025.05 넥스트로컬 7기 선정, 단양레저 MOU, KBS 충주 라디오 인터뷰",
+              "2025.06 BYOI 최우수상, 단양 부스 운영",
+              "2025.07 노트북 파우치 네이버스토어 오픈",
+              "2025.09 도봉구 청년창업경진대회 본선, 하나소셜벤처 선정 및 DDP 팝업",
+              "2025.12 북커버 펀딩 475%, 한국외대 모의 창업 크라우드펀딩 대회 2등",
+              "2026.03 한국외대 창업동아리 우수팀, 북커버 2차 생산",
+              "2026.05 문경 패러글라이딩 MOU, 의정부 ESG 신비한 페스티벌 팝업",
+              "2026.07 카드지갑 텀블벅 218%"
+            ]
+          ],
+          [
+            "만장일치",
+            "시장과 사람을 잇는 전통시장 아카이빙 플랫폼",
+            "https://www.instagram.com/manjang_mag/",
+            [
+              "2025.06~12 소상공인 디지털특성화대학 우수상",
+              "2025.07 한국외대 창업캠프 장려상, 하나소셜벤처 유니버시티 선발·수료, 통인시장 MOU",
+              "2025.08 HUFS Start-up Platform 학생창업지원팀 선발",
+              "2025.08~12 통인시장 서포터즈 1기 운영",
+              "2026.03 HUFS Start-up Platform 학생창업지원팀 선발",
+              "2026.05 통인시장 웹사이트 배포",
+              "2026.07 하나소셜벤처 유니버시티 선발·수료"
+            ]
+          ],
+          [
+            "코코숲 (cocosoop)",
+            "제로웨이스트숍과 협업해 친환경 제품을 기획하는 프로젝트",
+            "https://www.instagram.com/coco__soop/",
+            [
+              "2025 교내 모의 크라우드펀딩 대회 3등, 한국외대 창업캠프 장려상, 하나소셜벤처 유니버시티 선발·수료",
+              "2025.07 베러얼스 공동제작·판매 계약",
+              "2025 하반기 HUFS Start-up Platform 선정 및 교내 사무공간 입주, 양모볼 키트 기획",
+              "2026.01 텀블벅 434%",
+              "2026.03 HUFS 창업동아리 선정",
+              "2026.04 베러얼스 2차 외주 협업",
+              "2026 상반기 제로웨이스트 욕실 키트 기획",
+              "2026.07 텀블벅 210%",
+              "2026.09 제로웨이스트 큐레이팅 플리마켓 개최 예정으로 공고"
+            ]
+          ],
+          [
+            "구명조끼 업사이클링 프로젝트",
+            "버려진 구명조끼를 활용한 업사이클링 브랜드",
+            null,
+            [
+              "2026.05 프로젝트 시작",
+              "2026.07 ENACTUS National Competition Early Stage 출전",
+              "2026.08 워터플레이 수상레저 업체와 MOU"
+            ]
+          ]
+        ],
+        "recruitingFrom": "2026-08-17T00:00:00+09:00",
+        "recruitingUntil": "2026-09-04T22:00:00+09:00",
+        "recruitment": {
+          "cohort": "36기",
+          "deadline": "2026년 9월 4일 22:00",
+          "applyUrl": "https://enactushufsseoul.framer.website/join-us",
+          "eligibility": "한국외대 서울캠퍼스 재학생 및 휴학생",
+          "schedule": [
+            [
+              "서류 접수",
+              "2026년 8월 17일~9월 4일 22:00"
+            ],
+            [
+              "서류 합격 발표",
+              "9월 5일"
+            ],
+            [
+              "대면 면접",
+              "9월 7~8일"
+            ],
+            [
+              "최종 합격 발표",
+              "9월 9일"
+            ],
+            [
+              "첫 대면 정기회의",
+              "9월 10일"
+            ]
+          ],
+          "audience": [
+            "방학을 포함해 최소 1년 연속 활동할 수 있는 분",
+            "매주 목요일 19시 정기회의와 주 1회 이상 팀 회의에 참여할 수 있는 분",
+            "책임감을 갖고 실질적인 비즈니스 성과를 만들어가고 싶은 분"
+          ],
+          "applicationNote": "공고 당시에는 홈페이지에서 지원양식을 내려받아 작성한 뒤 hufsenactusseoul.recruit@gmail.com으로 제출했습니다."
+        }
+      },
+      {
+        "id": "aiesec-hufs",
+        "type": "중앙동아리",
+        "name": "AIESEC",
+        "searchAlias": "아이섹 AIESEC in HUFS",
+        "jobs": [
+          "기획/경영",
+          "마케팅/광고"
+        ],
+        "sectors": [
+          "공공/ESG",
+          "국제"
+        ],
+        "days": [
+          "월"
+        ],
+        "semesters": null,
+        "options": [],
+        "meeting": "매주 월요일 18:00~21:00 · 서울캠퍼스 대면 지부·부서 회의",
+        "activity": "국제 교류와 팀 프로젝트를 운영하는 국제리더십단체 한국외대 지부",
+        "overview": "프로젝트를 기획하고 실행하며 실무를 경험하고, AIESEC의 국제 네트워크를 통해 다른 나라 청년들과 교류합니다.",
+        "resource": [
+          "부서 소개·공식 문의 링크 모음",
+          "http://tr.ee/hisQlj3shR"
+        ],
+        "highlights": [
+          [
+            "팀 프로젝트",
+            "활동 전 교육을 받고 팀 단위로 프로젝트를 기획하고 운영합니다."
+          ],
+          [
+            "부서",
+            "oGX, iGV, BD, TM, MKT가 활동합니다."
+          ],
+          [
+            "교류 활동",
+            "해외 청년들과 교류하며 지부 내 친목 프로그램과 MT에도 참여합니다."
+          ]
+        ],
+        "recruitingFrom": "2026-08-31T00:00:00+09:00",
+        "recruitingUntil": "2026-09-06T00:00:00+09:00",
+        "recruitment": {
+          "cohort": "26.27 Term 하반기 3차",
+          "deadline": "2026년 9월 5일",
+          "applyUrl": "https://forms.gle/Ka5VhENjmbS9wwu1A",
+          "eligibility": "한국외대 재학생 및 휴학생 · 학년 및 관련 경험 무관",
+          "schedule": [
+            [
+              "서류 접수",
+              "2026년 8월 31일~9월 5일"
+            ],
+            [
+              "대면 면접",
+              "9월 9~11일"
+            ]
+          ],
+          "audience": [
+            "서울캠퍼스에서 열리는 월요일 정기회의에 참석할 수 있는 분"
+          ],
+          "applicationNote": "공고 당시에는 구글 폼으로 지원했습니다. 면접의 영어 질문 1개는 부서 배치 참고용이라고 안내했습니다."
+        }
+      },
+      {
+        "id": "howoe",
+        "type": "대학연합동아리",
+        "name": "호외",
+        "searchAlias": "Howoe",
+        "jobs": [
+          "미디어/콘텐츠",
+          "기타"
+        ],
+        "sectors": [
+          "미디어/엔터"
+        ],
+        "days": [
+          "화",
+          "목"
+        ],
+        "alternativeDays": true,
+        "semesters": null,
+        "options": [],
+        "meeting": "동부지부 매주 화요일 19:00 / 서부지부 매주 목요일 19:00",
+        "fee": "학기당 35,000원. 자료 제작, 정기 모임, 콘테스트 운영에 사용하며 지출 내역은 총회에서 공개합니다.",
+        "instagram": "howoe_media",
+        "activity": "미디어 환경과 제도를 연구하는 대학연합 미디어비평동아리",
+        "overview": "대학생이 자치적으로 운영하며 미디어 리터러시, 공론장과 공공성, 언론 제도를 주제로 공부합니다.",
+        "highlights": [
+          [
+            "정기 세미나",
+            "미디어 비평 OT 후 저널리즘 이론, 공영방송과 공공성, 종편 현안, 자본과 언론을 다룹니다."
+          ],
+          [
+            "미디어 비평 프로젝트",
+            "사회 이슈를 선정해 미디어 분석, 현장 탐방, 당사자 인터뷰를 진행하고 비평문을 작성합니다. 콘테스트에서 발표하고 실무자와 교수의 평가를 듣습니다."
+          ],
+          [
+            "교류 프로그램",
+            "방송국·언론사 탐방, 네트워킹, 팀 프로젝트와 MT가 포함됩니다. 2.5기 공고에는 10월 3일 당일 MT가 예정되어 있었습니다."
+          ]
+        ],
+        "recruitingUntil": "2026-09-21T00:00:00+09:00",
+        "recruitment": {
+          "cohort": "2.5기",
+          "deadline": "2026년 9월 20일",
+          "applyUrl": "https://forms.gle/9sY87UVnvLEHgguP7",
+          "eligibility": "미디어, 언론, 공론장 또는 미디어 리터러시에 관심 있는 대학생",
+          "schedule": [
+            [
+              "서류 접수",
+              "시작일 정보 미등록 · 2026년 9월 20일 마감"
+            ]
+          ],
+          "audience": [],
+          "applicationNote": "공고 당시에는 구글 폼으로 지원했습니다."
+        }
+      },
+      {
+        "id": "unai-aspire-hufs",
+        "type": "교내 지부",
+        "name": "Aspire",
+        "searchAlias": "유엔에이아이 어스파이어 UNAI-ASPIRE UNAI ASPIRE",
+        "jobs": [
+          "기획/경영",
+          "교육"
+        ],
+        "sectors": [
+          "공공/ESG",
+          "국제"
+        ],
+        "days": [
+          "화"
+        ],
+        "semesters": 3,
+        "duration": "최소 3학기",
+        "options": [],
+        "meeting": "매주 화요일 19:00~21:00 · 한국외대 서울캠퍼스 강의실",
+        "fee": "20,000원. 이 중 10,000원은 UNAI-ASPIRE 본부에 납부합니다.",
+        "activity": "지속가능발전목표와 국제이슈를 탐구하는 학생 단체",
+        "overview": "UNAI-ASPIRE는 UN Academic Impact Student Program for Innovation and Reform through Education의 약칭입니다. 외대지부 학생들이 SDGs를 중심으로 학술 활동과 프로젝트를 직접 기획하고 운영합니다.",
+        "highlights": [
+          [
+            "2026년 1학기 활동",
+            "SDGs 스터디, 국제이슈 브리핑, 모의유엔, 중앙지부 연합 플로깅을 진행했습니다."
+          ],
+          [
+            "2026년 2학기 계획",
+            "SDGs 스터디와 국제이슈 브리핑을 이어가고, 이해관계자별 역할을 맡아 자원 배분과 정책을 협상하는 시뮬레이션을 계획했습니다. 최종 합의는 공동합의 브리프로 기록할 예정입니다."
+          ],
+          [
+            "활동 혜택",
+            "3학기 이상 활동 시 공식 수료증을 발급한다는 안내가 있습니다. 국제 포럼, 국내외 지부 교류, 해외 캠프, NGO 프로그램 및 인턴십 참여 기회도 안내되었습니다."
+          ]
+        ],
+        "recruitingFrom": "2026-08-26T00:00:00+09:00",
+        "recruitingUntil": "2026-09-07T00:00:00+09:00",
+        "recruitment": {
+          "cohort": "2026년 2학기",
+          "deadline": "2026년 9월 6일",
+          "applyUrl": "https://docs.google.com/forms/d/e/1FAIpQLSe9hhxnZ8S8tLXIr5w2XPOaRHGnVKykksws3shhlqRHIHGTEA/viewform?usp=sharing&ouid=115473971675023696060",
+          "eligibility": "한국외대 재학생 · 글로벌캠퍼스 재학생도 서울캠퍼스 정기 활동에 참여할 수 있으면 지원 가능",
+          "schedule": [
+            [
+              "서류 접수",
+              "2026년 8월 26일~9월 6일"
+            ],
+            [
+              "면접",
+              "9월 7~8일 · 일정과 방식은 서류 합격자에게 개별 안내"
+            ],
+            [
+              "최종 발표",
+              "9월 9일 개별 안내 예정"
+            ]
+          ],
+          "audience": [
+            "3학기 이상 참여할 수 있는 분",
+            "국제이슈·SDGs·국제협력에 관심이 있고 정기 활동에 참여할 수 있는 분"
+          ],
+          "applicationNote": "공고 당시에는 구글 폼으로 지원했습니다."
+        }
+      },
+      {
+        "id": "fis-hufs",
+        "type": "학회",
+        "name": "FIS",
+        "searchAlias": "에프아이에스",
+        "jobs": [
+          "금융"
+        ],
+        "sectors": [
+          "금융/보험"
+        ],
+        "days": [],
+        "semesters": 2,
+        "options": [],
+        "meeting": "정기 활동 요일은 모집 후 부원들과 조율합니다.",
+        "activity": "보험 산업과 금융을 공부하고 실무를 경험하는 서울캠퍼스 기반 학회",
+        "overview": "보험 산업과 금융 지식을 함께 탐구하는 학회입니다. 서울캠퍼스를 기반으로 운영하며 서울·글로벌캠퍼스 학생을 통합 모집합니다. 지도교수는 국제금융학과 이용웅 교수로 예정되어 있습니다.",
+        "highlights": [
+          [
+            "보험 산업·이슈 스터디",
+            "최신 보험 시장과 주요 이슈를 분석합니다."
+          ],
+          [
+            "전문가 특강과 멘토링",
+            "현직자 특강과 멘토링을 통해 실무를 배웁니다."
+          ],
+          [
+            "학술 세미나와 프로젝트",
+            "보험 분야를 연구하고 팀 프로젝트를 진행합니다."
+          ],
+          [
+            "공모전과 네트워킹",
+            "관련 공모전에 참여하고 선후배와 교류합니다."
+          ]
+        ],
+        "recruitingFrom": "2026-12-30T00:00:00+09:00",
+        "recruitingUntil": "2027-02-26T00:00:00+09:00",
+        "recruitment": {
+          "cohort": "2027년 1학기",
+          "deadline": "2027년 2월 25일 23:59",
+          "applicationEmail": "202201771@hufs.ac.kr",
+          "eligibility": "보험 산업이나 보험계리사·손해사정사 시험에 관심이 있고 2학기 이상 연속 활동할 수 있는 재학생 및 휴학생",
+          "schedule": [
+            [
+              "서류 접수",
+              "2026년 12월 30일~2027년 2월 25일 23:59"
+            ],
+            [
+              "모집 인원",
+              "00명(공고 표기)"
+            ],
+            [
+              "면접",
+              "일정 확인 필요. 공고에 기재된 2026년 2월 15일은 서류 접수 시작일보다 앞섭니다."
+            ],
+            [
+              "신입회원 OT",
+              "2027년 3월 1일"
+            ]
+          ],
+          "audience": [],
+          "applicationNote": "홍보물 QR코드로 접속해 지원서를 내려받고, 작성한 지원서를 접수 이메일로 제출합니다. QR코드와 다운로드 주소는 정보 미등록입니다."
+        }
+      },
+      {
+        "id": "postrade-hufs",
+        "type": "중앙동아리",
+        "name": "POSTRADE",
+        "searchAlias": "포스트레이드",
+        "jobs": [
+          "금융"
+        ],
+        "sectors": [
+          "금융/보험"
+        ],
+        "days": [
+          "화",
+          "목"
+        ],
+        "semesters": null,
+        "options": [
+          "동방보유"
+        ],
+        "room": "국제학사 320호",
+        "meeting": "매주 화·목 19:00 정기회의 · 팀 회의 일정은 팀별 협의",
+        "website": "https://postrade.co.kr",
+        "instagram": "postradehufs",
+        "activity": "기업분석 리포트를 발간하는 한국외대 증권투자연구회",
+        "overview": "2004년에 창립한 한국외대 증권투자연구회입니다. 기업분석팀에서 산업과 기업을 분석하고, 매출 추정과 기업가치평가를 거쳐 리포트를 작성합니다. 이전 학기 활동자료는 공식 홈페이지의 ACTIVITY 메뉴에서 확인할 수 있습니다.",
+        "highlights": [
+          [
+            "기업분석과 스터디",
+            "거시경제·산업·기업 스터디, 리포트 발표, 기금 운용 결과 보고와 질의응답을 진행합니다."
+          ],
+          [
+            "동문 교류와 현직자 피드백",
+            "홈커밍데이와 동문 초청 강의에 참여하고, 애널리스트·IB·펀드매니저 등 현직자로부터 피드백을 받습니다. 각종 공모전에도 참가합니다."
+          ],
+          [
+            "공고에 소개된 인턴·진로 사례",
+            "2023~2026년 인턴 사례에는 증권사 리서치·IPO, 운용사 주식리서치, 회계법인 기업가치평가 등이 있습니다. 2020~2026년 졸업생 진로에는 자산운용·VC·보험, 증권·은행·연구소, 회계·컨설팅, 일반 기업의 재무·영업 등이 포함됩니다."
+          ]
+        ],
+        "recruitingFrom": "2026-12-03T00:00:00+09:00",
+        "recruitingUntil": "2026-12-11T00:00:00+09:00",
+        "recruitment": {
+          "cohort": "2026학년도 2학기",
+          "deadline": "2026년 12월 10일 24:00",
+          "applyUrl": "https://postrade.co.kr",
+          "applicationEmail": "postradeofficial@gmail.com",
+          "eligibility": "금융투자와 가치투자에 관심 있고 화·목 19시 정기 세션에 참여할 수 있는 한국외대 재학생 및 휴학생",
+          "schedule": [
+            [
+              "모집 인원",
+              "기업분석팀 0명(공고 표기)"
+            ],
+            [
+              "서류 접수",
+              "2026년 12월 3일~12월 10일 24:00"
+            ],
+            [
+              "서류 합격 발표",
+              "2027년 1월 10일 · 문자 및 이메일 안내 예정"
+            ],
+            [
+              "면접",
+              "2027년 1월 15~16일"
+            ]
+          ],
+          "audience": [
+            "우대 사항 · 1년 연속 활동 가능, MS Office 활용 능력, 금융·회계 관련 자격증, 주식투자에 대한 관심"
+          ],
+          "applicationNote": "공식 홈페이지에서 지원서 양식을 내려받아 작성한 뒤 접수 이메일로 제출합니다.",
+          "activities": [
+            [
+              "8월",
+              "방학 세션"
+            ],
+            [
+              "9월 3일",
+              "OT 및 팀 배정"
+            ],
+            [
+              "9월 8일~10월 8일",
+              "1차 보고서 작성"
+            ],
+            [
+              "중간고사 이후 10월 29일~12월 3일",
+              "2차 보고서 작성"
+            ]
+          ],
+          "activityNote": "공고에 실린 커리큘럼은 서류 접수 시작일 이전 일정이 포함되어 있어 신규 합격자 적용 일정은 확인이 필요합니다."
+        }
+      },
+      {
+        "id": "gvif-hufs",
+        "type": "중앙동아리",
+        "name": "GVIF",
+        "searchAlias": "지브이아이에프",
+        "jobs": [
+          "금융",
+          "IT/개발"
+        ],
+        "sectors": [
+          "금융/보험"
+        ],
+        "days": [
+          "월"
+        ],
+        "semesters": 2,
+        "options": [],
+        "meeting": "매주 월요일 정규 세션 · 정규 세션과 신입교육은 글로벌캠퍼스에서 진행",
+        "website": "https://cafe.naver.com/gvi",
+        "instagram": "gvif_hufs",
+        "activity": "가치투자와 퀀트 전략을 연구하는 한국외대 금융투자학회",
+        "overview": "글로벌가치투자-핀테크 연구회는 2007년 10월 창립한 GVI를 전신으로 2022년 11월 출범했습니다. 국제금융학과 교수진의 지도 아래 가치투자와 정량적 투자 전략을 연구합니다.",
+        "highlights": [
+          [
+            "시황전략팀",
+            "국내외 시장과 경제를 분석하고 주간·월간 리포트를 작성합니다."
+          ],
+          [
+            "자산운용팀",
+            "리서치와 퀀트 전략을 참고해 회원 출자금으로 실전 투자하고 운용보고서를 작성합니다."
+          ],
+          [
+            "퀀트전략팀",
+            "금융 지식과 Python으로 투자 모델을 만들고 정량적 투자 전략을 연구합니다."
+          ],
+          [
+            "리서치팀",
+            "국내외 기업과 VC 투자 주제의 리서치 및 가치평가를 진행하며, 매크로팀은 거시경제 이슈를 분석합니다."
+          ],
+          [
+            "신입교육과 모의투자",
+            "3주간 교육 후 기업 분석과 가치평가를 발표하고 멘토 피드백을 받습니다. 모의투자와 일일시황 작성도 진행합니다."
+          ],
+          [
+            "교류와 자격증 스터디",
+            "홈커밍데이, UIC 연합 리서치·투자대회, 금융 자격증 스터디에 참여합니다. 2025년 한국은행 통화정책 경시대회 지역예선 최우수상과 전국결선 장려상을 수상했습니다."
+          ],
+          [
+            "졸업생 진로",
+            "공고에는 증권사, 자산운용사, 은행, 보험사, 기술 기업 등의 진출 사례가 소개됐습니다."
+          ]
+        ],
+        "recruitingFrom": "2026-07-20T00:00:00+09:00",
+        "recruitingUntil": "2026-08-01T00:00:00+09:00",
+        "recruitment": {
+          "cohort": "8기",
+          "deadline": "2026년 7월 31일 23:59",
+          "applyUrl": "https://forms.gle/X2TpjpKmHJLSvYAH7",
+          "eligibility": "한국외대 재학생·휴학생. 학년·학과 제한 없이 2학기 연속 활동하고 정규 세션·신입교육·팀 회의에 참여할 수 있는 분",
+          "schedule": [
+            [
+              "서류 접수",
+              "2026년 7월 20일~7월 31일 23:59"
+            ],
+            [
+              "서류 합격 발표",
+              "8월 3일 개별 연락"
+            ],
+            [
+              "면접",
+              "8월 7~9일 · 7일 글로벌캠퍼스 백년관, 8~9일 관악청년청 · 대면 우선"
+            ],
+            [
+              "최종 합격 발표",
+              "8월 14일 개별 연락"
+            ],
+            [
+              "모집 인원",
+              "시황전략·자산운용·퀀트전략팀 각 0명, 리서치팀 00명(공고 표기)"
+            ]
+          ],
+          "audience": [
+            "서울캠퍼스 학생도 지원할 수 있으며 정규 세션과 신입교육은 글로벌캠퍼스에서 진행됩니다."
+          ],
+          "applicationNote": "공고 당시에는 공식 카페에서 양식을 내려받아 작성한 뒤 구글 폼에 제출하고 희망 부서와 면접 가능 시간을 선택했습니다.",
+          "dateNote": "공고에 7월 31일이 토요일로 표기되어 있으나 2026년 달력과 달라, 마감은 공고의 날짜와 시간을 기준으로 표시했습니다.",
+          "faq": [
+            [
+              "출석·중도 탈퇴",
+              "정규 세션과 신입교육에 필수로 참여하며, 공고에 따르면 2회 초과 불참 또는 학기 중 탈퇴 시 활동 자격을 잃습니다. 중도 탈퇴자는 재가입이 제한됩니다."
+            ],
+            [
+              "면접 일정",
+              "모든 면접 일정에 참석하기 어렵다면 공식 이메일로 문의하도록 안내했습니다."
+            ],
+            [
+              "부서 이동",
+              "다음 학기 시작 전 희망 부서를 신청할 수 있으며, 회장단 심사와 정관에 따른 제한이 적용됩니다."
+            ]
+          ],
+          "inquiryEmail": "gvifhufs@gmail.com",
+          "inquiryChat": "https://open.kakao.com/o/sl0iuFDi"
+        }
+      },
+      {
+        "id": "mast-hufs",
+        "type": "학과/단과대동아리",
+        "name": "MAST",
+        "searchAlias": "마스트",
+        "jobs": [
+          "기획/경영",
+          "마케팅/광고",
+          "금융"
+        ],
+        "sectors": [],
+        "days": [
+          "월",
+          "금"
+        ],
+        "semesters": 2,
+        "options": [],
+        "meeting": "매주 월·금 19:00 · 월요일 세션 시작, 목요일 자정까지 팀 결과물 제출, 금요일 발표 및 피드백",
+        "website": "https://mast.or.kr",
+        "activity": "기업의 경영 문제를 분석하고 전략을 제안하는 한국외대 경영전략학회",
+        "overview": "MAST는 Management Association for Strategic Thinking의 약칭입니다. 2011년 권석균 교수의 지도 아래 한국외대 글로벌 경영대학의 공식 인준을 받아 설립됐습니다. 산업·기업 분석과 전략 프로젝트를 통해 경영 문제 해결과 실무를 경험합니다.",
+        "highlights": [
+          [
+            "첫 학기 Pre-MASTer",
+            "PSA, HBR, 마케팅, 재무, 산업·기업 세션을 순서대로 진행합니다. 팀 결과물을 발표하고 해당 분야 현직 동문에게 피드백을 받습니다."
+          ],
+          [
+            "방학 중 Career Visioning",
+            "산업 분석 경험을 바탕으로 진로를 탐색하고 컨설팅, 경영기획 등 여러 분야의 동문에게 조언을 듣습니다."
+          ],
+          [
+            "두 번째 학기 MASTer",
+            "신사업, 턴어라운드, ESG 혁신, M&A 등의 케이스를 분석하고 기업 실무자와 산학협력 프로젝트를 진행합니다."
+          ],
+          [
+            "산학협력과 교류",
+            "공고에 소개된 산학협력 사례로는 2026년 1학기 GS글로벌·하임, 2025년 2학기 디유넷이 있습니다. 공모전, 홈커밍데이, 타 대학 전략학회와의 교류에도 참여합니다."
+          ]
+        ],
+        "recruitingFrom": "2026-08-17T00:00:00+09:00",
+        "recruitingUntil": "2026-08-20T00:00:00+09:00",
+        "recruitment": {
+          "cohort": "32기 추가",
+          "deadline": "2026년 8월 19일 23:59",
+          "applyUrl": "https://mast.or.kr",
+          "applicationEmail": "recruit.mast@gmail.com",
+          "eligibility": "2026년 2학기부터 2학기 연속 활동할 수 있는 한국외대 학생 · 학년, 학과, 학번 제한 없음",
+          "schedule": [
+            [
+              "추가 서류 접수",
+              "2026년 8월 17일~19일 23:59"
+            ],
+            [
+              "1차 합격 발표",
+              "8월 22일"
+            ],
+            [
+              "대면 면접",
+              "8월 24~26일 · 서울캠퍼스 예정"
+            ],
+            [
+              "최종 발표",
+              "8월 27일"
+            ],
+            [
+              "OT 및 MT",
+              "8월 28~29일 · 필수 참여, 불참 시 지원서에 사유 기재"
+            ]
+          ],
+          "audience": [],
+          "applicationNote": "공고 당시에는 공식 홈페이지에서 지원서를 내려받아 작성한 뒤 접수 이메일로 제출했습니다.",
+          "faq": [
+            [
+              "면접 장소",
+              "서울캠퍼스 대면 면접을 예정했으며, 장소는 대관 상황에 따라 달라질 수 있어 1차 합격자에게 별도로 안내합니다."
+            ],
+            [
+              "관심 직무",
+              "컨설팅·전략 중심으로 활동하며 해외영업과 금융 등 다양한 직무에 관심 있는 학생도 지원할 수 있습니다."
+            ]
+          ]
+        }
+      },
+      {
+        id: "sai", name: "사이", searchAlias: "S.AI", type: "동아리", jobs: ["IT/개발"], sectors: ["교육", "공공/ESG"],
+        days: [], dayNote: "공고에 안내되지 않음", semesters: null, options: [],
+        activity: "AI 윤리·인권·노동권을 주제로 세미나, 토론, 팀 프로젝트를 진행하는 동아리",
+        overview: "AI 기술의 사회적 영향을 살펴보고 기술 발전 속에서 인간다움과 공정성의 가치를 탐구합니다.",
+        recruitment: {
+          cohort: "2026학년도 2학기 신입 부원", applyUrl: "https://smore.im/form/w5JdenB9tP",
+          eligibility: "전공 무관", schedule: [], 
+          activities: [
+            ["2026학년도 1학기", "AI와 윤리·인권·노동권 토론 및 세미나, 작가 초청 강연, 2026 VODA IMPACT Conference 공동주최"],
+            ["2026학년도 2학기 예정", "AI와 사회 심화 세미나, 사회·윤리 쟁점 토론, 팀별 프로젝트, AI와 인간의 공존 탐구"]
+          ],
+          audience: ["AI의 올바른 활용과 사회적 영향이 궁금한 분", "토론과 팀 프로젝트에 참여하고 싶은 분"]
+        }
+      },
+      {
+        id: "tradix", name: "TRADIX", searchAlias: "트래딕스", type: "대학연합동아리", jobs: ["영업/CS", "물류/유통"], sectors: ["유통/커머스", "국제"],
+        days: ["토"], semesters: 1, duration: "2026년 9월 12일~2027년 2월 20일", options: [],
+        recruitingUntil: "2026-09-21T00:00:00+09:00", fee: "1학기 40,000원", instagram: "tradix26",
+        activity: "국제통상·무역 이슈와 제조업 산업을 분석하는 연합학회",
+        overview: "무역구제, 공급망, FTA와 관세를 공부하고 반도체·철강·자동차·이차전지 등을 5인 팀으로 분석합니다. 무역 공모전, 기관 연계 행사, 현직자 특강, 협력 제안서 작성과 모의 통상토론도 진행합니다.",
+        meeting: "매주 토요일 서울권 대학 강의실에서 중간 발표와 피드백을 진행합니다. 시험기간 2주는 제외됩니다.",
+        recruitment: {
+          cohort: "1기 추가 모집", deadline: "2026년 9월 20일 23:59", applyUrl: "https://forms.gle/B8am11Vdhmyqk7zGA",
+          eligibility: "전공 무관 · 재학생, 휴학생, 졸업유예자 지원 가능", location: "서울권 대학 강의실",
+          inquiryChat: "https://open.kakao.com/o/szdwkaKi",
+          schedule: [["서류 마감", "9월 20일 23:59"], ["온라인 면접", "9월 21일·22일 12:00~21:00 · Zoom · 30분 단위"]],
+          activities: [["9월", "OT 및 팀 구성"], ["10월", "현직자 특강"], ["11월", "컨퍼런스 참여"], ["12월", "산업분석 발표"]],
+          activityNote: "활동 일정은 상황에 따라 변경될 수 있습니다.",
+          audience: ["국제통상·무역과 제조업 이슈에 관심 있는 분", "매주 토요일 서울에서 활동할 수 있는 분"]
+        }
+      },
+      {
+        id: "gdg-hufs", name: "GDG on Campus", searchAlias: "지디지 온 캠퍼스 GDG on Campus HUFS", type: "교내 지부", jobs: ["IT/개발"], sectors: ["교육"],
+        days: [], dayNote: "주 1회 온라인 · 월 1회 평일 오프라인", semesters: 2,
+        duration: "2026년 9월~2027년 7월", options: [], website: "https://gdg.hufs.ac.kr",
+        recruitingFrom: "2026-09-08T00:00:00+09:00", recruitingUntil: "2026-09-13T00:00:00+09:00",
+        activity: "기술 스터디, 방학 프로젝트, 개발자 세션과 교류 행사를 운영하는 한국외대 개발 커뮤니티",
+        overview: "서울·글로벌캠퍼스에서 기술과 프로젝트 경험을 공유하고 교내 알고리즘 대회, 세미나, 다른 대학 GDG 지부와의 연합 행사를 기획합니다. 개발자 뉴스레터도 발행합니다.",
+        meeting: "주 1회 온라인 세션, 캠퍼스별 월 1회 평일 오후 6시경 대면 세션, 분기별 양 캠퍼스 통합 세션을 진행합니다.",
+        archivedRecruitments: [{
+          cohort: "8기 정규 모집", deadline: "2026년 9월 6일 23:59", applyUrl: "https://gdg.hufs.ac.kr",
+          schedule: [["서류 접수", "8월 30일 10:00~9월 6일 23:59"]],
+          applicationNote: '세부 모집 일정은 <a href="https://gdg.hufs.ac.kr" target="_blank" rel="noopener noreferrer">공식 홈페이지</a>에서 안내했습니다.'
+        }],
+        recruitment: {
+          cohort: "8기 추가 모집", deadline: "2026년 9월 12일 23:59", applyUrl: "https://gdg.hufs.ac.kr/member",
+          eligibility: "한국외대 재학생 또는 휴학생 · 캠퍼스·전공·학위과정 무관 · 활동 기간 참여 가능 · 기존 제적 이력 없음",
+          inquiryEmail: "gdg@hufs.ac.kr", inquiryChat: "https://open.kakao.com/o/sKlf5PHi", 
+          schedule: [["서류 접수", "9월 8일~9월 12일 23:59"]],
+          activities: [["학기 중", "기술 스터디와 주간 온라인 세션"], ["방학", "팀 프로젝트"], ["월간·분기별", "캠퍼스별 오프라인 세션과 양 캠퍼스 통합 세션"]],
+          activityNote: "스터디와 프로젝트는 필수입니다. 정기 세션과 오프라인 행사의 과반 이상에 참여해야 수료할 수 있습니다. 요일과 시간은 변경될 수 있습니다.",
+          audience: ["기술을 배우고 공유하고 싶은 분", "스터디와 프로젝트에 꾸준히 참여하고 싶은 분"]
+        }
+      },
+      {
+        id: "hufs-alli", name: "외대알리", searchAlias: "HUFS Alli", type: "교내 지부", jobs: ["미디어/콘텐츠", "디자인", "마케팅/광고"], sectors: ["미디어/엔터", "공공/ESG"],
+        days: ["금"], semesters: 2, duration: "최소 1년", options: [], resource: ["대학알리 홈페이지", "https://www.univalli.com/"],
+        recruitingFrom: "2026-08-28T00:00:00+09:00", recruitingUntil: "2026-09-11T00:00:00+09:00",
+        activity: "학내 이슈를 취재하고 기사·사진·영상으로 전하는 비영리 독립언론",
+        overview: "대학사회의 알 권리를 위해 취재, 기사 작성, 사진·영상 촬영, 편집, 디자인, 경영, 홍보 활동을 합니다.",
+        meeting: "매주 금요일 19:30 편집 회의",
+        recruitment: {
+          cohort: "2026학년도 하반기 신입기자", deadline: "2026년 9월 10일", applyUrl: "https://bit.ly/26-2",
+          eligibility: "한국외대 학우 · 캠퍼스·학번·재휴학 여부·진로 무관 · 금요일 19:30 회의 참석 및 최소 1년 활동 가능",
+          
+          schedule: [["서류 접수", "8월 28일~9월 10일"], ["서류 합격 발표 및 면접 안내", "9월 10일 · 합격자 개별 공지"], ["이후 절차", "면접 후 최종 합격 발표"]],
+          activities: [["활동 혜택", "프레스증, 학내 취재 기회, 활동 키트, 현직 기자·선배 커뮤니티, 콘텐츠 제작 도구 지원"]],
+          audience: []
+        }
+      },
+      {
+        id: "paz", name: "PAZ", searchAlias: "파스", type: "대학연합동아리", jobs: ["기타"], sectors: ["공공/ESG", "국제"],
+        days: ["화"], semesters: 1, duration: "4.5기 활동은 2026년 말까지", options: [], fee: "학기당 30,000원",
+        recruitingUntil: "2026-09-14T00:00:00+09:00", instagram: "univ_paz",
+        resource: ["파스 블로그", "https://blog.naver.com/pazpaz_"],
+        activity: "국제정치·외교 이슈를 분석하는 대학연합 학술 동아리",
+        overview: "국제질서가 미치는 영향을 정치·경제·외교 관점에서 살펴보고 평화적 해결책을 토론합니다. 서울 한국외대 크루와 한국외대 글로벌캠퍼스 크루가 운영됩니다.",
+        meeting: "크루별 화요일 19:00, 학기당 7~8회. 기사 브리핑·발제·토론을 진행하며 매월 마지막 주 화요일에는 전체 세미나가 열립니다. 크루별 일정은 달라질 수 있습니다.",
+        recruitment: {
+          cohort: "4.5기 크루원·운영진", deadline: "2026년 9월 13일", applyUrl: "https://forms.gle/pUYr9gbV13CZBYXN9",
+          eligibility: "서울·경기·인천·강원에서 활동 가능한 학부생 · 나이·학번·휴학 여부 무관 · 소속 학교 크루 우선 선택",
+          schedule: [["접수 마감", "9월 13일"], ["오리엔테이션", "9월 15일"]],
+          activities: [
+            ["정기 세미나", "한중일 관계로 보는 동북아 지역질서 · 남북관계, 일본 정치·외교, 중국 정치와 양안관계, 한중·중일관계, 지역별 이슈 및 자유 발제"],
+            ["9월 중순", "필드워크 예정"], ["10월 11일", "대학문화유니온 주관 대학생 기부 러닝"],
+            ["12월 말", "종강총회 및 홈커밍데이 예정"], ["겨울방학", "컨퍼런스 및 포럼 기획"]
+          ],
+          activityNote: "필드워크와 종강총회 일정은 달라질 수 있습니다.",
+          audience: ["국제정치·외교 이슈에 관심 있는 대학생"],
+          faq: [
+            ["활동 혜택", "세미나 자료집과 초청 강연. 활동 증명서는 1년 활동과 정기·비정기 활동 합산 3분의 2 이상 참여 조건을 충족한 회원에게 발급합니다."],
+            ["회비", "학기당 30,000원이며 행사에 따라 추가 회비가 발생할 수 있습니다. OT 이후에는 환불되지 않습니다."]
+          ]
+        }
+      },
+      {
+        id: "hufs-usia", name: "USIA", searchAlias: "외대통역협회 Interpretation Association", type: "교내 자치기구", jobs: ["기타"], sectors: ["국제"],
+        days: [], dayNote: "공고에 안내되지 않음", semesters: 2, duration: "최소 1년", options: [], instagram: "hufs_usia",
+        recruitingFrom: "2026-08-24T00:00:00+09:00", recruitingUntil: "2026-09-12T00:00:00+09:00",
+        activity: "통역·번역 실무를 수행하는 한국외대 학부생 자치기구",
+        overview: "1980년 설립된 학부생 통역사 단체입니다. 회원은 번역과 통역 시험을 거쳐 선발되며 다양한 현장에서 통·번역 실무를 경험합니다.",
+        recruitment: {
+          cohort: "47기 후기 신입회원", deadline: "2026년 9월 11일", openings: "00명",
+          applyUrl: "https://docs.google.com/forms/d/e/1FAIpQLSdBFO621s3oRPddsK_yT4C0w4xhEHgMEd0Qgl94Bzf_4Kicng/viewform?usp=header",
+          eligibility: "한국외국어대학교 서울캠퍼스 학부생 · 전 학년 · 최소 1년 활동 가능",
+          inquiryEmail: "theusia@naver.com", 
+          schedule: [
+            ["1차 접수", "8월 24일~9월 6일 · 모든 언어"],
+            ["2차 접수", "9월 7일~11일 · 지원 가능 언어는 9월 6일 별도 공지"],
+            ["1차 번역시험", "9월 14일 19:00~21:00"],
+            ["2차 통역시험", "9월 15일 19:00~21:00 중 15분 · 변동 가능"],
+            ["3차 통역시험", "9월 16일 19:00~21:00 중 20분 · 변동 가능"],
+            ["최종 합격자 OT 및 회식", "9월 18일 19:00~20:00 · 필수 참석"]
+          ],
+          dateNote: "시험 장소는 각 시험 전날 개별 문자로 안내합니다.",
+          audience: []
+        }
+      },
+      {
+        id: "oval-korea", name: "OVAL KOREA", searchAlias: "오발코리아", type: "대학연합동아리",
+        jobs: ["기획/경영", "마케팅/광고", "디자인"], sectors: ["교육", "공공/ESG", "국제"],
+        days: ["일"], semesters: 3, duration: "1년 6개월", options: [], fee: "학기당 30,000원 이하",
+        recruitingFrom: "2026-08-31T00:00:00+09:00", recruitingUntil: "2026-09-07T00:00:00+09:00",
+        activity: "한·중·일 대학생이 국제 창업경진대회와 교류 행사를 함께 기획·운영합니다.",
+        overview: "서울·도쿄·베이징 지부가 함께 운영하는 대학생 자치단체입니다. 국제 창업경진대회 IBC, 스태프 교류 행사 SEP, 학술 포럼과 수료생 홈커밍을 기획합니다.",
+        meeting: "매주 일요일 15:00 서울권 대면 정기회의", instagram: "ovalkorea",
+        resource: ["OVAL KOREA 블로그", "https://blog.naver.com/ovalkorea_blog"],
+        recruitment: {
+          cohort: "44기 스태프", deadline: "2026년 9월 6일", applyUrl: "https://forms.gle/nMkuQiLEjoiNpYvv6",
+          eligibility: "국내 4년제 대학 재학생·휴학생 · 일요일 서울 대면 회의 참여 가능 · 영어·일본어·중국어 가능자 우대",
+          inquiryEmail: "ovalkoreahr@gmail.com", inquiryChat: "https://open.kakao.com/o/scph9aJi",
+          schedule: [["서류 접수", "8월 31일~9월 6일"], ["서류 발표", "9월 8일"], ["면접", "9월 11~13일"], ["최종 발표", "9월 16일"], ["OT 및 MT", "9월 19~20일 · 필수"]],
+          activities: [["CASE", "비즈니스 플래닝, 국제 대회 운영과 기업 전략 분석"], ["FR", "지부·기관 소통과 연사·파트너 섭외"], ["PD", "SNS·기사·포스터 제작"], ["PG", "프로그램 기획과 현장 운영"], ["HR", "모집·온보딩·교육"], ["2027 IBC", "8월 서울 개최 예정"]],
+          applicationNote: "지원서, 어학증명서, 재학증명서를 하나의 PDF로 제출하도록 안내했습니다.",
+          faq: [["수료 조건", "1년 6개월 활동, OT·MT 참석, IBC 또는 SEP 최소 1회 참여"], ["활동 혜택", "공고에서 인턴경력증명서와 추천서 발급, 우수 임원진 표창, 수료생 네트워킹을 안내했습니다."], ["영상 채널", '<a href="https://www.youtube.com/@ovalkorea7971" target="_blank" rel="noopener noreferrer">OVAL KOREA 유튜브</a>']],
+          audience: ["창업과 경영에 관심 있는 대학생"]
+        }
+      },
+      {
+        id: "comma-magazine", name: "COMMA", searchAlias: "콤마 매거진 COMMA Magazine", type: "대학연합동아리",
+        jobs: ["마케팅/광고", "미디어/콘텐츠", "디자인"], sectors: ["미디어/엔터"],
+        days: ["일"], semesters: 1, duration: "최소 6개월", options: [], fee: "호당 약 70,000~80,000원",
+        recruitingFrom: "2026-09-04T00:00:00+09:00", recruitingUntil: "2026-09-19T00:00:00+09:00",
+        activity: "광고·마케팅 잡지를 발간하고 매주 트렌드 큐레이션 콘텐츠를 만듭니다.",
+        overview: "에디터·디자인·마케팅·포토팀이 계절마다 새 콘셉트의 실물 잡지를 제작합니다. 발간비와 배송비 등 활동비 지출 내역을 공개합니다.",
+        meeting: "매주 일요일 13:00 비대면 회의. 프로필 촬영 등 별도 대면 일정은 사전 공지됩니다.",
+        website: "https://commassfw.com/", instagram: "comma_magazine", resource: ["COMMA 블로그", "https://m.blog.naver.com/withcomma"],
+        recruitment: {
+          cohort: "2026 겨울호 신입 부원", deadline: "2026년 9월 18일 23:59:59",
+          eligibility: "전공 무관 · 매주 일요일 13:00 회의 참석 가능 · 공지된 필수 일정 참석",
+          inquiryEmail: "withcomma@gmail.com",
+          schedule: [["서류 접수", "9월 4~18일"], ["서류 발표", "9월 21일"], ["비대면 면접", "9월 25~28일 중"], ["최종 발표", "9월 29일"], ["필수 OT", "10월 4일 13:00 · 비대면"]],
+          activities: [["에디터팀", "광고·브랜드 전략 분석 기사, 인터뷰, 취재"], ["마케팅팀", "홈페이지·SNS 관리, 큐레이션, 제휴와 유통"], ["디자인팀", "표지·내지·기사 디자인"], ["포토팀", "화보 촬영과 편집"]],
+          applicationLinks: [
+            ["에디터팀", "https://forms.gle/wGojGYV9GxUCLG5U7"],
+            ["마케팅팀", "https://forms.gle/YB8QzdsLTY5zNQne8"],
+            ["디자인팀", "https://docs.google.com/forms/d/e/1FAIpQLSepQMEkUWnM8k6gDezhZf_KnGOq63EZKaajo7avYvW3wJmS1g/viewform?usp=dialog"],
+            ["포토팀", "https://forms.gle/cUPbsxKN5vrY8MX7A"]
+          ],
+          audience: ["광고·마케팅과 잡지 제작에 관심 있는 분"]
+        }
+      },
+      {
+        id: "dubclub", name: "Dubclub", searchAlias: "더브클럽", type: "학회",
+        jobs: ["미디어/콘텐츠"], sectors: ["미디어/엔터", "국제"],
+        days: ["월", "화"], alternativeDays: true, semesters: 1, options: [],
+        recruitingUntil: "2026-09-08T00:00:00+09:00",
+        activity: "번역·성우·편집팀이 협업해 영상 더빙 콘텐츠를 제작합니다.",
+        overview: "작품을 선정해 대본을 번역하고, 피드백으로 수정한 뒤 녹음과 영상 편집까지 진행하는 한국외대 학술 소모임입니다.",
+        meeting: "번역팀은 월요일 18:30, 성우팀은 화요일 18:30에 모입니다. 편집팀 요일은 공고에 안내되지 않았습니다.",
+        resource: ["Dubclub 링크트리", "https://linktr.ee/hufs.dubclub"],
+        recruitment: {
+          cohort: "9기 신규 부원", deadline: "2026년 9월 7일", applyUrl: "https://forms.gle/4eKErkrjwmtpBFu59",
+          eligibility: "한국외대생 · 학년·캠퍼스·경험 무관",
+          schedule: [["공통 지원서 마감", "9월 7일"], ["서류 결과", "9월 8일 오후 · 개별 통보"], ["대면 면접", "9월 11일 예정 · 개별 안내"]],
+          activities: [["번역팀", "단체 대본 번역과 피드백"], ["성우팀", "대본 리딩과 녹음"], ["편집팀", "더빙 영상 편집"]],
+          audience: ["성우·더빙·영상 번역과 콘텐츠 제작에 관심 있는 분"]
+        }
+      },
+      {
+        id: "misstake1", name: "Misstake1", searchAlias: "미택원", type: "동아리",
+        jobs: ["미디어/콘텐츠", "마케팅/광고"], sectors: ["미디어/엔터"],
+        days: [], dayNote: "공고에 요일이 안내되지 않음", semesters: 1, options: [], fee: "30,000원",
+        recruitingFrom: "2026-08-24T00:00:00+09:00", recruitingUntil: "2026-09-04T00:00:00+09:00",
+        activity: "팀별로 드라마·예능·뮤직비디오·광고를 제작하고 학기 말 영상제에서 상영합니다.",
+        overview: "한국외대 서울캠퍼스 영상 제작 동아리입니다. 팀별 영상 제작과 선택 스터디를 운영하고, 제작한 영상은 유튜브 채널에 공개합니다.",
+        meeting: "18:00~19:00 선택 스터디, 19:00~19:30 정규 미팅과 트렌드 리포트, 19:30부터 팀별 회의",
+        instagram: "hufs_misstake1", resource: ["Misstake1 유튜브", "https://www.youtube.com/@Misstake1"],
+        recruitment: {
+          cohort: "2026학년도 2학기 신입 부원", deadline: "2026년 9월 3일", applyUrl: "https://forms.gle/Tcrvq5nFvrE9nsRq7",
+          eligibility: "영상 콘텐츠 제작에 관심 있는 분", 
+          schedule: [["서류 접수", "8월 24일~9월 3일"], ["서류 발표", "9월 3일"], ["대면 면접", "9월 4~5일"], ["최종 발표", "9월 6일"]],
+          applicationNote: "지원서의 기획안을 바탕으로 팀을 배정합니다.",
+          activities: [["자체 콘텐츠", "드라마·예능·뮤직비디오·광고"], ["선택 스터디", "편집·작가·숏폼·연출·AI"], ["학기 말", "자체 영상제 상영"]],
+          audience: []
+        }
+      },
+      {
+        id: "iri-hufs", name: "International Relations Institute", searchAlias: "국제관계연구회 IRI", type: "중앙동아리",
+        jobs: ["기타"], sectors: ["공공/ESG", "국제"],
+        days: ["수"], semesters: null, options: [], instagram: "hufs_iri1987",
+        recruitingFrom: "2026-08-01T00:00:00+09:00", recruitingUntil: "2026-09-04T20:00:00+09:00",
+        activity: "국제관계와 지역 이슈를 연구하고 정기 발제·토론과 연례 심포지엄을 진행합니다.",
+        overview: "1987년 창설된 한국외대 중앙동아리로 안보, 국제경제, 외교정책, 환경, 국제기구, 개발협력, 국제법과 지역 이슈를 연구합니다. 매년 11월에는 발제자가 논문을 발표하고 참가자들이 토론하는 심포지엄을 개최합니다.",
+        meeting: "매주 수요일 18:30~20:00 PPT 정기 발제 · 학기당 1회 발표 및 토론, 3~5인 스터디 필수",
+        recruitment: {
+          cohort: "2026학년도 2학기 신입 부원", deadline: "2026년 9월 4일 20:00",
+          applyUrl: "https://www.instagram.com/hufs_iri1987/", eligibility: "세부 지원 자격은 공고에 별도 안내되지 않았습니다.",
+          
+          schedule: [["지원서 제출", "8월 1일~9월 4일 20:00"], ["면접", "9월 5~6일"]],
+          activities: [
+            ["필수 활동", "학기당 1회 PPT 발표 및 토론, 3~5인 스터디"],
+            ["선택 활동", "공모전·컨퍼런스·외교 관련 대외활동"],
+            ["11월", "국제관계 심포지엄 · 논문 발제 및 토론"],
+            ["2026학년도 1학기 스터디 예시", "한미동맹과 한국의 전략, 미중 반도체 경쟁, 페트로달러와 다극화, TV 정치광고 법제, 엔 캐리 트레이드"]
+          ],
+          applicationNote: '지원서 양식과 DM 문의는 <a href="https://www.instagram.com/hufs_iri1987/" target="_blank" rel="noopener noreferrer">공식 인스타그램 프로필</a>에서 안내했습니다.',
+          faq: [
+            ["졸업생 진출 사례", "공고 기준 최근 5년간 외교·공공기관·전문직, 국제관계·정치 대학원과 법학전문대학원, 제조·무역·금융 기업 및 재단 등으로 진출했습니다."],
+            ["주요 수상 사례", "2024 세종청년아카데미 최우수상, 2025 한미협회 포니정재단 에세이 공모전 대상, 인차이나포럼 논문 공모전 최우수상, 한국외대 상경대학 학술발표대회 대상, 2026 군축·비확산 청년사절단 최우수상"]
+          ],
+          audience: ["국제관계와 세계 각 지역의 이슈를 연구하고 토론하고 싶은 분"]
+        }
+      },
+      {
+        id: "hds", name: "HDS", searchAlias: "HUFS Debate Society 영어토론", type: "중앙동아리",
+        jobs: ["기타"], sectors: ["교육", "국제"], days: ["화", "목"], semesters: null, options: [],
+        dayNote: "매주 화요일 · 격주 목요일", instagram: "hufsdebate",
+        recruitingUntil: "2026-09-05T00:00:00+09:00",
+        activity: "의회식 영어토론을 연습하고 국내외 대회에 참가하는 서울캠퍼스 중앙동아리",
+        overview: "2005년 설립된 한국외대 의회식 영어토론 동아리입니다. KIDA 소속 대학들과 연합 세션을 열고 정치·경제·국제관계 등 시사 주제를 토론합니다.",
+        meeting: "매주 화요일과 격주 목요일 19:00 · 한국외대 서울캠퍼스",
+        recruitment: {
+          cohort: "2026학년도 2학기 신입 부원", deadline: "2026년 9월 4일 23:59",
+          applyUrl: "https://docs.google.com/forms/d/e/1FAIpQLSfsCzxz0DU2LI5Ai5Q-87Ktj0QA2jr2IRWdHnSr7auOkrFO1A/viewform",
+          eligibility: "영어토론 초보자도 참여 가능", 
+          schedule: [["지원 마감", "9월 4일 23:59"], ["영어 화상 면접", "9월 6~8일 · 10~20분 · 일정 조정 가능"], ["결과 발표", "9월 9일"], ["첫 세션 및 OT", "9월 10일 · 시간과 장소 추후 공지"]],
+          activities: [["토론 대회", "국내외 대회 참가·운영 및 HUFS-YTN 영어토론대회 스태프"], ["학기 중 활동", "주제별 토론 연습, 강연, KIDA 연합 세션"], ["교류", "MT, 피크닉, Alumni Night"]],
+          faq: [["영어 실력", "초보자를 위한 세션과 대회 리그가 마련되어 있습니다."], ["최근 대회 성과", "공고 기준 2026 AP KIDA 전국 챔피언십 최고 심사위원 2위, 2025 BP KIDA 전국 챔피언십 EFL 준우승, 2023 BP KIDA 전국 챔피언십 OPEN 우승 등이 있습니다."], ["부회장 문의", '공식 모집 채널 참고']],
+          audience: []
+        }
+      },
+      {
+        id: "the-moda", name: "The Moda", searchAlias: "더모다 패션동아리", type: "중앙동아리",
+        jobs: ["기획/경영", "디자인", "미디어/콘텐츠", "마케팅/광고"], sectors: ["패션/뷰티"],
+        days: [], dayNote: "대면 활동 요일 미기재 · 격주 화요일 온라인 회의", semesters: null,
+        options: ["동방보유"], room: "국제학사 231호", instagram: "hufs_themoda",
+        resource: ["The Moda 블로그", "https://m.blog.naver.com/themoda"],
+        recruitingFrom: "2026-08-20T00:00:00+09:00", recruitingUntil: "2026-09-04T00:00:00+09:00",
+        activity: "패션위크를 공부하고 브랜드 기획, 업사이클링, 패션 콘텐츠 제작을 경험합니다.",
+        overview: "2019년에 창립된 한국외대 서울캠퍼스 중앙 패션동아리입니다. 매주 대면 활동을 하며 매거진·영상·인터뷰를 제작합니다.",
+        meeting: "매주 대면 활동(요일 공고 미기재) · 격주 화요일 22:00 온라인 회의",
+        recruitment: {
+          cohort: "17기 신입 부원", deadline: "2026년 9월 3일", applyUrl: "https://forms.gle/8TuHXBSmdeRqX1768",
+          eligibility: "한국외대 서울캠퍼스 학생", 
+          schedule: [["지원서 접수", "8월 20일~9월 3일"], ["면접", "9월 4~6일 · 대면 원칙, 협의 가능"], ["최종 발표", "9월 7일"], ["OT", "9월 8일"]],
+          activities: [["대면 활동", "쇼핑, 패션위크 스터디, 가상 브랜드 기획, 업사이클링"], ["인스타·블로그 매거진팀", "패션 카드뉴스와 글 제작"], ["영상팀", "패션 밈과 스타일링 영상 제작"], ["오룩모팀", "패션 인터뷰 기획 및 진행"]],
+          audience: ["패션을 주제로 콘텐츠나 프로젝트를 만들어 보고 싶은 분"]
+        }
+      },
+      {
+        id: "humans-of-hufs", name: "Humans of HUFS", searchAlias: "휴먼스 오브 훕스 인터뷰", type: "중앙동아리",
+        jobs: ["미디어/콘텐츠", "디자인"], sectors: ["미디어/엔터"],
+        days: ["목"], semesters: null, options: [],
+        recruitingFrom: "2026-09-01T00:00:00+09:00", recruitingUntil: "2026-09-09T18:00:00+09:00",
+        activity: "사람들의 이야기를 인터뷰, 사진, 번역과 디자인으로 기록하는 중앙동아리",
+        overview: "한국외대 서울캠퍼스 중앙 인터뷰 동아리입니다. 인터뷰어·포토그래퍼·디자이너·번역가가 함께 콘텐츠를 제작하고 학기 중 프로젝트와 교류 활동을 진행합니다.",
+        meeting: "격주 목요일 19:00 정기 모임 · 필수 참석",
+        recruitment: {
+          cohort: "21기 신입 부원", deadline: "2026년 9월 9일 18:00", applyUrl: "https://forms.gle/gDcvN6axyDc4x9Hd6",
+          eligibility: "한국외대 서울캠퍼스 학생 · 학번 무관 · 활동 가능한 휴학생 지원 가능",
+          schedule: [["서류 및 과제 제출", "9월 1일~9월 9일 18:00"], ["면접 대상자 발표", "9월 11일"], ["면접", "9월 14~15일 · 국제학사 427호"], ["최종 발표", "9월 16일"], ["OT", "9월 17일 19:00 · 대면 필수"]],
+          activities: [["인터뷰어", "학기당 4회 이상 게릴라 인터뷰, 편집과 검수"], ["포토그래퍼", "학기당 4회 이상 게릴라 인터뷰 동행, 촬영과 보정"], ["번역가", "한영·영한 인터뷰 번역과 검수"], ["디자이너", "행사·프로젝트 홍보물 제작"]],
+          faq: [["면접", "번역가와 디자이너는 면접을 진행하지 않습니다."], ["카메라", "개인 카메라 없이도 지원할 수 있습니다. 소지자는 우대합니다."], ["인터뷰 과제", "인터뷰어 지원자는 한글 샘플 인터뷰만 제출합니다."]],
+          audience: []
+        }
+      },
+      {
+        id: "mosaic-hufs", name: "MOSAIC", searchAlias: "모자이크 AI", type: "동아리",
+        jobs: ["IT/개발", "기획/경영"], sectors: [], days: [], dayNote: "공고에 안내되지 않음", semesters: null, options: [],
+        activity: "한국외대 글로벌캠퍼스에서 AI 리서치·서비스 기획·자동화 프로젝트를 진행합니다.",
+        overview: "AI 도구와 활용법을 함께 탐색하고, 리서치 보고서·서비스 기획안·챗봇·자동화 결과물을 만드는 글로벌캠퍼스 동아리입니다. 초기 부원들이 활동 방식과 프로젝트 주제를 함께 정합니다.",
+        recruitment: {
+          cohort: "1기 신규 부원", applyUrl: "https://forms.gle/u2u6g2D6Td2HGi2y9",
+          eligibility: "AI 서비스에 관심 있는 학우 · 글로벌캠퍼스 활동",
+          openings: "8명(팀별 4명)", schedule: [["지원 접수", "선착순 15명 접수"], ["선발", "면접을 통해 8명 선발"]],
+          applicationNote: "공고 게시 당시 지원 접수 15자리 중 14자리가 찼다고 안내했습니다.",
+          activities: [
+            ["AI Research & Planning Team", "AI를 활용한 주제 조사·분석과 프로젝트 및 서비스 기획"],
+            ["AI Build & Automation Team", "AI 도구를 활용한 서비스·챗봇·자동화 시스템 제작"]
+          ],
+          audience: ["AI를 처음 배우거나 실제 프로젝트에 활용해 보고 싶은 분", "신규 동아리의 활동과 문화를 함께 만들고 싶은 분"]
+        }
+      },
+      {
+        id: "otgam-hufs", name: "옷감", searchAlias: "OTGAM 옷에 대한 감각", type: "동아리",
+        jobs: ["디자인", "미디어/콘텐츠"], sectors: ["패션/뷰티"],
+        days: ["수"], semesters: null, options: [], fee: "1인 40,000원", instagram: "hufs.otgam",
+        recruitingFrom: "2026-08-18T00:00:00+09:00", recruitingUntil: "2026-09-06T00:00:00+09:00",
+        activity: "잡지와 화보를 제작하고 플리마켓을 여는 글로벌캠퍼스 패션 동아리",
+        overview: "옷감은 ‘옷에 대한 감각’의 줄임말입니다. 2019년부터 잡지 제작, 화보 촬영, 플리마켓, 패션 공간 방문을 해 왔으며, 2026학년도 2학기에는 FW 잡지와 패션 콘텐츠 제작을 계획했습니다.",
+        meeting: "수요일 18:30~20:00 정기 회의 총 5회 · 9월 23일, 9월 30일(온라인), 10월 28일, 11월 4일, 11월 11일",
+        recruitment: {
+          cohort: "15기 신입 부원", deadline: "2026년 9월 5일 23:59", applyUrl: "https://forms.gle/TJQQYoFc7EUofajn6",
+          eligibility: "한국외대 글로벌캠퍼스 학생 누구나 · 디렉터, 디자이너, 모델, 포토 부문 모집",
+          
+          schedule: [
+            ["서류 접수", "8월 18일~9월 5일 23:59"],
+            ["서류 합격 발표", "9월 6일 · 개별 문자"],
+            ["대면 면접", "9월 8~9일 예정"],
+            ["최종 합격 발표", "9월 10일 · 개별 문자"],
+            ["필수 OT", "9월 16일 18:30"]
+          ],
+          activities: [
+            ["정기 회의", "수요일 18:30~20:00 · 9월 23일, 9월 30일(온라인), 10월 28일, 11월 4일, 11월 11일"],
+            ["주요 활동", "2026 FW 잡지와 패션 콘텐츠 제작, MT, 패션 공간 방문, 플리마켓"]
+          ],
+          audience: ["패션을 좋아하고 팀으로 콘텐츠를 만들어 보고 싶은 분"]
+        }
+      },
+      {
+        id: "mapi-hufs", name: "MAPI", searchAlias: "마술피리 마케팅학회", type: "중앙동아리",
+        jobs: ["마케팅/광고", "기획/경영"], sectors: ["패션/뷰티", "유통/커머스"],
+        days: ["월", "목"], semesters: 2, options: [], instagram: "hufs_masulpiri",
+        recruitingFrom: "2026-08-17T00:00:00+09:00", recruitingUntil: "2026-08-29T00:00:00+09:00",
+        activity: "브랜드 사례 분석, 경쟁 PT, 기업 산학협력 프로젝트를 진행하는 중앙 마케팅학회",
+        overview: "1997년 설립된 한국외대 중앙 마케팅학회입니다. 마케팅 이론과 실무를 함께 공부하고 기업과 산학협력 프로젝트를 진행합니다. 서강대·성균관대 마케팅 학회와 연합 학술제도 개최합니다.",
+        meeting: "매주 월·목요일 19:00~21:00 대면 정규 세션 · 시험 기간 2주 제외",
+        archivedRecruitments: [
+          {
+            cohort: "59기 신입 학회원", deadline: "2026년 2월 25일 18:00", applyUrl: null,
+            schedule: [["서류 접수", "2월 13일~25일 18:00"], ["서류 발표", "2월 28일 18:00"], ["면접", "3월 3~5일"], ["최종 발표", "3월 8일 15:00"], ["OT", "3월 9일 19:00"]],
+            dateNote: "공고의 접수 시작일은 2월 13일(목)로 표기되어 있으나, 2026년 2월 13일은 금요일입니다. 접수 시작은 날짜 기준으로 기록했습니다.",
+            applicationNote: "공고에 제공된 양식은 편집 주소로 안내되어, 지원 양식으로 연결되지 않습니다.",
+            
+            faq: [["공고에 소개된 성과", "2025년 LG생활건강 연합 학술제 최우수상 2팀·우수상, 2024년 미바드래프트 협력 프로젝트 최우수상·우수상 등"], ["부학회장 문의", '공식 모집 채널 참고']]
+          },
+          {
+            cohort: "58기 신입 학회원", deadline: "2025년 8월 27일", applyUrl: "https://forms.gle/eFh1t5RK1YiNVy158",
+            schedule: [["서류 접수", "8월 18~27일"], ["서류 발표", "8월 30일"], ["면접", "9월 1~3일"], ["최종 발표", "9월 5일"], ["OT", "9월 8일 19:00"]],
+            
+            faq: [["공고에 소개된 성과", "2025년 메디힐리 마케팅 연합 학술제 우수상, LG생활건강 연합 학술제 최우수상 2팀·우수상 등"], ["부학회장 문의", '공식 모집 채널 참고']]
+          }
+        ],
+        recruitment: {
+          cohort: "60기 신입 학회원", deadline: "2026년 8월 28일 23:59",
+          applyUrl: "https://docs.google.com/forms/d/e/1FAIpQLSdjHCHmBjYCFHT7ApboBzWAtPgmEGBWuXTjqO-El57UOn_L_A/viewform",
+          eligibility: "한국외대 재학생·휴학생 · 전공·학년 무관 · 최소 2학기 및 월·목 정규 세션 참여 가능",
+          
+          schedule: [["서류 접수", "8월 17일~28일 23:59"], ["서류 발표", "8월 30일 12:00"], ["면접", "9월 1~3일"], ["최종 발표", "9월 6일 12:00"], ["OT", "9월 7일 19:00"]],
+          activities: [["팀별 실습", "브랜드 사례 연구, 경쟁 PT, 데이터 기반 마케팅 프로젝트"], ["발표·토론", "마케팅 원서와 Harvard Business Review 발표, 트렌드 카드뉴스 제작"], ["산학협력", "기업 연계 프로젝트와 서강대·성균관대 연합 학술제"], ["교류 및 진로", "현직 선배와 교수 특강, 공모전 참가"]],
+          faq: [["최근 성과", "공고 기준 2026년 패션브랜드 K사 산학협력 대상·최우수상, 2025년 LG생활건강 연합 학술제 최우수상·우수상, 2023년 GS25 아이디어 공모전 우수상 등이 있습니다."], ["부학회장 문의", '공식 모집 채널 참고']],
+          audience: ["마케팅 실무와 기업 프로젝트에 관심 있는 학우"]
+        }
+      },
+      {
+        id: "hufsavers", name: "HUFSavers", searchAlias: "훕세이버스 ESG 지속가능경영", type: "동아리",
+        jobs: ["기획/경영", "마케팅/광고"], sectors: ["공공/ESG"],
+        days: ["토"], semesters: 1, duration: "2026학년도 2학기", options: [], instagram: "hufsavers_",
+        recruitingUntil: "2026-08-30T00:00:00+09:00",
+        activity: "ESG를 공부하고 기업의 지속가능경영 문제 분석과 캠페인 프로젝트를 진행합니다.",
+        overview: "ESG 공시와 글로벌 프레임워크, CSR, 중대성 평가 등을 함께 공부합니다. 건국대 CES와 기업 ESG 사례를 분석하고 합동 발표를 진행했으며, 선배와의 대화와 외부 ESG 행사에도 참여합니다.",
+        meeting: "격주 토요일 15:00~17:00 · 한국외대 서울캠퍼스 · 프로젝트에 따라 팀 회의와 외부활동 추가",
+        recruitment: {
+          cohort: "5.5기 부원 추가 모집", deadline: "2026년 8월 29일",
+          applyUrl: "https://docs.google.com/forms/d/e/1FAIpQLScAornG29M-9dX2XicWfgn_L_Py71a6wtitzSppCFYZNBK5FQ/viewform?usp=sharing&ouid=115473971675023696060",
+          eligibility: "한국외대 재학생 · 전공 무관 · ESG 초보자도 지원 가능", location: "한국외대 서울캠퍼스",
+          schedule: [["지원 마감", "8월 29일"], ["면접", "8월 31일~9월 1일"], ["최종 발표", "추후 안내"], ["OT", "9월 4일 18:30 · 서울캠퍼스 인근 · 참석 권장"]],
+          activities: [
+            ["ESG 교육세션", "CSR, ESG 공시, 중대성 평가, EU 규제와 글로벌 동향"],
+            ["Research & Consulting", "기업·산업의 지속가능경영 문제를 분석하고 해결방안 제안"],
+            ["Sustainability Action & Campaign", "학교·학생·사회의 지속가능성 문제를 찾아 캠페인이나 프로젝트로 실행"],
+            ["교류·외부활동", "타 대학과 SDGs 토론 및 아이디어톤 추진, 선배와의 대화, 박람회·외부 행사 참여"]
+          ],
+          audience: ["ESG 전략과 컨설팅에 관심 있는 분", "환경·SDGs·국제협력이나 지속가능성 캠페인을 경험하고 싶은 분"]
+        }
+      },
+      {
+        id: "isf-hufs", name: "ISF", searchAlias: "국제학생회 International Student Fellowship", type: "교내 지부",
+        jobs: ["교육"], sectors: ["교육", "공공/ESG", "국제"],
+        days: [], dayNote: "공고에 안내되지 않음", semesters: null, options: [], instagram: "isf_hufs",
+        recruitingUntil: "2026-09-11T00:00:00+09:00",
+        activity: "유학생과 교환학생에게 1:1 한국어 튜터링을 제공하고 문화 교류를 기획합니다.",
+        overview: "International Student Fellowship의 한국외대 지부입니다. 유학생·교환학생의 한국 생활 적응을 돕고 한국어 교실, 문화 체험, 가정방문 프로그램과 한국어 말하기 대회를 운영합니다.",
+        recruitment: {
+          cohort: "신입 부원 · 한국인 스태프", deadline: "2026년 9월 10일 23:59",
+          applyUrl: "https://forms.gle/XcKd82zXKKqboJ4AA", eligibility: "한국인 스태프 모집",
+          schedule: [["지원서 접수 마감", "9월 10일 23:59"], ["개인 면접", "9월 14~15일 예정 · 서류 합격자에게 개별 문자 안내"]],
+          activities: [["한국어 교육", "유학생 1:1 매칭 튜터링과 한국어 교실"], ["문화 교류", "1일 MT, 바비큐, 문화 체험, 가정방문 및 글로벌 교류"], ["행사 운영", "한국어 말하기 대회 기획·진행"]],
+          faq: [["봉사 시간", "모집 공고에서는 한국어 교실 수업 진행에 참여하면 봉사 시간을 인정받을 수 있다고 안내합니다."], ["문의", '<a href="https://www.instagram.com/isf_hufs/" target="_blank" rel="noopener noreferrer">공식 인스타그램 DM</a>']],
+          audience: ["유학생과 교류하며 책임감 있게 활동하고 싶은 분", "기독교에 관심이 있거나 영어 사용, 한국어 수업, 영상 편집 등 콘텐츠 제작 경험이 있는 분 우대"]
+        }
+      },
+      {
+        id: "kprc-hufs", name: "KPRC", searchAlias: "한반도연구학회 HUFS KPRC 피스랩", type: "학회",
+        jobs: ["기타"], sectors: ["공공/ESG", "국제"],
+        days: ["금"], semesters: null, options: [], instagram: "hufs_kprc",
+        recruitingFrom: "2026-08-17T00:00:00+09:00", recruitingUntil: "2026-09-03T20:00:00+09:00",
+        activity: "남북관계와 한반도 안보·외교 현안을 연구하는 학회",
+        overview: "북한의 사회·문화·경제·정치·인권과 국제 외교 현안을 연구합니다. 한국외대 통일·안보 동아리 피스랩의 학술연구분과를 맡고 있습니다.",
+        meeting: "매주 금요일 18:00~20:00 · 한국외대 서울캠퍼스",
+        recruitment: {
+          cohort: "2026학년도 2학기 신입 학회원", deadline: "2026년 9월 3일 20:00",
+          applyUrl: "https://forms.gle/dMjwWfXzpYbJ7TM28",
+          eligibility: "한국외대 서울·글로벌캠퍼스 재학생 또는 휴학생 · 북한학·외교·안보·국제정치 또는 남북 청년 문화교류에 관심 있는 분",
+          
+          schedule: [["서류 접수", "8월 17일~9월 3일 20:00"], ["면접 대상자 발표", "9월 3일 21:00까지"], ["대면 면접", "9월 4~5일"], ["최종 발표", "9월 6일 15:00"], ["OT", "9월 11일 18:00"]],
+          activities: [["학술 연구", "한반도 현안 스터디와 토론"], ["행사와 현장 활동", "캠페인, 학술 세미나 개최, 견학과 답사"], ["교류", "피스랩과 함께하는 남북 청년 문화교류, 멘토링과 유관기관 협력"]],
+          faq: [["졸업생 진로 사례", "공고에는 평화통일학 대학원, 해외 유학, 법학전문대학원, 언론사, 통일부 관련 기관·활동과 국가기관 진출 사례가 소개돼 있습니다."]],
+          audience: []
+        }
+      },
+      {
+        id: "okoflow-hufs", name: "오코플로", type: "대학연합동아리",
+        jobs: ["금융"], sectors: ["금융/보험", "공공/ESG"],
+        days: ["목"], semesters: 1, duration: "2026년 9~12월", options: [], fee: "30,000원", instagram: "univ_econ",
+        recruitingUntil: "2026-09-19T00:00:00+09:00",
+        activity: "경제 뉴스를 읽고 일자리·부동산·AI·투자 이슈를 토론하는 대학생 시사경제 동아리",
+        overview: "주 1회 시사경제 세미나와 언론 브리핑을 진행하고, 분야별 전문가를 초청해 강연이나 인터뷰를 엽니다. 인천대·홍익대·성균관대·한국외대에 활동 지부가 있습니다.",
+        meeting: "한국외대 지부 · 매주 목요일 18:00",
+        recruitment: {
+          cohort: "2026학년도 2학기 신입 회원", deadline: "2026년 9월 18일",
+          applyUrl: "https://event-us.kr/oko/event/134066", eligibility: "타 대학 학생도 지원 가능",
+          
+          schedule: [["접수 마감", "9월 18일 · 신청자가 많으면 조기 마감 가능"], ["신입 회원 OT", "9월 19일 16:00 · 장소 추후 공지"]],
+          activities: [["주간 세미나", "경제를 보는 관점, 청년고용, 부동산, AI와 생산성, 투자와 금융화"], ["언론 브리핑", "한 주의 주요 시사경제 뉴스 토론"], ["전문가 교류", "강연과 인터뷰"], ["10월 행사", "10월 3~4일 MT, 10월 11일 대학생RUN"]],
+          faq: [["활동 혜택", "활동 5회 이상 참여하고 컨퍼런스에도 참석하면 수료증을 발급합니다. 아시아경제 오디오페이퍼 구독권을 제공합니다."], ["회비 환불", "공고 기준 9월 8일까지 전액 환불입니다. 반액 환불 종료일과 환불 불가 시작일이 모두 9월 12일로 표기되어 해당 날짜의 적용 기준은 주최 측에 확인이 필요합니다."]],
+          audience: ["시사경제를 공부하고 경제 뉴스에 관해 함께 이야기하고 싶은 분"]
+        }
+      },
+      {
+        id: "cultureuniver", name: "컬쳐유니버", searchAlias: "CultureUniver 문화마케팅", type: "대학연합동아리",
+        jobs: ["마케팅/광고", "기획/경영"], sectors: ["미디어/엔터"],
+        days: ["토"], semesters: 2, duration: "최소 9개월 · 최대 1년 6개월", options: [],
+        website: "https://www.cultureuniver.com", instagram: "cultureuniver",
+        resource: ["컬쳐유니버 블로그", "https://blog.naver.com/i_love_cu"],
+        recruitingUntil: "2026-09-16T00:00:00+09:00",
+        activity: "문화 마케팅을 공부하고 기업 경쟁 PT와 공연·전시 프로젝트를 기획하는 대학연합 학회",
+        overview: "1998년 설립된 대학연합 문화마케팅 학회입니다. 영화, 음악, 공연, 독서, 패션 등 관심 있는 문화 분야를 공유하고, 마케팅 사례 연구와 프로젝트 기획을 진행합니다.",
+        meeting: "매주 토요일 14:00 전체 스터디 · 주중 스터디 주 1회(요일 공고 미기재)",
+        recruitment: {
+          cohort: "58기 신입 회원", deadline: "2026년 9월 15일 23:59",
+          applicationEmail: "i_love_cu@naver.com", 
+          eligibility: "문화와 마케팅에 관심 있는 수도권 대학생 · 최소 9개월 활동 가능",
+          applicationNote: "홈페이지 또는 네이버 블로그에서 지원서를 내려받아 작성한 뒤 이메일로 제출하는 방식입니다.",
+          schedule: [["서류 제출 마감", "9월 15일 23:59"], ["면접 대상자 발표", "9월 16일"], ["면접", "9월 19~20일"], ["최종 발표", "9월 24일"], ["신입 OT", "10월 3일 · 필수"]],
+          activities: [["전체·주중 스터디", "문화 마케팅 사례와 기획을 공부하고 관심 분야의 문화를 체험·공유"], ["신입 스터디", "첫 분기 필수 참여 · 마케팅 기초 학습"], ["경쟁 PT", "첫 분기 이수 후 기업 과제를 기획·발표하고 실무진 피드백을 받는 활동"], ["프로젝트", "세미나, 전시, 연극·뮤지컬 페스티벌, 영화제 기획"]],
+          faq: [["커뮤니케이션 매니저 문의", '공식 모집 채널 참고']],
+          audience: []
+        }
+      },
+      {
+        id: "the-hunters", name: "더헌터스", searchAlias: "The Hunters 전국주식투자연합동아리",
+        type: "대학연합동아리", jobs: ["금융"], sectors: ["금융/보험"],
+        days: [], dayNote: "주 2회 온라인 강의·토론 · 고정 요일 미기재",
+        semesters: 0, duration: "최소 기간 제한 없음", options: ["상시모집", "회비없음"], fee: "가입비·회비 없음",
+        instagram: "thehunters.investment", resource: ["더헌터스 활동 후기", "https://cafe.naver.com/kiwoomhunters"],
+        activity: "투자 기초를 공부하고 모의투자와 대학생 투자대회에 참여하는 전국 대학연합동아리",
+        overview: "투자 입문자를 대상으로 기수별 온라인 강의와 토론을 진행합니다. 모집 공고에서는 2026년 대회 누적 입상자 95명과 키움증권·한국투자증권·DB GAPS 등 대회 성과를 소개합니다.",
+        meeting: "기수별 카카오톡 단체방에서 주 2회 온라인 강의와 토론 · 오프라인 모임 의무 없음",
+        recruitment: {
+          cohort: "신규 부원", rolling: true, applyUrl: "https://842ba78f.the-hunters.pages.dev",
+          eligibility: "전국 대학생 · 전문대생도 지원 가능 · 투자 입문자 환영",
+          
+          schedule: [["지원 접수", "상시 모집 · 온라인 지원서 제출 · 면접 없음"]],
+          applicationNote: "강의와 토론 운영 일정에 따라 다음 기수로 배정될 수 있습니다.",
+          activities: [["온라인 학습", "기수별 주 2회 강의와 토론 · 투자 도구 사용법과 기초 개념 학습"], ["투자대회", "동아리 내 모의투자와 대학생 투자대회 참여"]],
+          faq: [["가입 조건", "가입비·회비가 없으며 가입·탈퇴와 다른 동아리 중복 활동이 가능합니다."], ["운영진 문의", '공식 모집 채널 참고']],
+          audience: ["투자 기초부터 배우고 싶은 대학생", "대학생 투자대회를 준비하고 싶은 분"]
+        }
+      },
+      {
+        id: "pnp-security-hufs", name: "PnP 정보보안팀", searchAlias: "Passion Pioneer 컴퓨터공학부 정보보안",
+        type: "학과/단과대동아리", jobs: ["IT/개발"], sectors: ["교육"],
+        days: ["수"], semesters: null, options: [],
+        recruitingFrom: "2026-08-30T00:00:00+09:00", recruitingUntil: "2026-09-08T00:00:00+09:00",
+        activity: "AI·웹·시스템 보안을 공부하고 온라인 세미나와 교육용 프로젝트를 진행합니다.",
+        overview: "한국외대 컴퓨터공학부 PnP 학회의 정보보안팀입니다. 트랙별 스터디에 참여하고, 각 팀이 돌아가며 세미나를 진행합니다. 개인 학습 기록을 남기고 웹과 AI 서비스의 보안을 주제로 팀 프로젝트를 진행합니다.",
+        meeting: "수요일 비대면 세미나 · 트랙별 주 1회 스터디(요일은 공고에 미기재)",
+        recruitment: {
+          cohort: "2026학년도 2학기 추가 모집", deadline: "2026년 9월 7일",
+          applyUrl: "https://forms.gle/Pw1Vhtn5aaoiY9Q96",
+          eligibility: "정보보안에 관심 있는 컴퓨터공학부 학생 · 입문자도 지원 가능",
+           inquiryChat: "https://open.kakao.com/o/szQGKPli",
+          schedule: [["서류 접수", "8월 30일~9월 7일"], ["화상 면접", "지원자와 연락해 시간 협의 후 진행 예정"]],
+          activities: [["트랙 스터디", "AI 보안, 웹 보안, 시스템 보안 · 주 1회"], ["온라인 세미나", "수요일 · 트랙별 순번 발표"], ["개인 기록 및 프로젝트", "스터디 내용을 정리하고 웹·AI 보안 교육용 프로젝트 진행"]],
+          audience: ["정보보안 기초를 공부하고 학습 내용을 함께 나누고 싶은 분"]
+        }
+      },
+      {
+        id: "hif-hufs", name: "HIF", searchAlias: "금융연구회 HUFS Institute of Finance 가치투자연구회",
+        type: "학회", jobs: ["금융", "IT/개발"], sectors: ["금융/보험"],
+        days: ["목"], semesters: 2, duration: "1년", options: [], instagram: "hif_hufs",
+        website: "https://www.hufs-hif.com/", resource: ["HIF DS/AI 활동", "https://hif-dsai.github.io/"],
+        recruitingUntil: "2026-07-11T00:00:00+09:00",
+        activity: "금융 세미나, 기업분석·투자전략 리서치, 금융 데이터와 AI 스터디를 진행합니다.",
+        overview: "2010년 가치투자연구회로 출발한 한국외대 금융연구회입니다. 3~4인 팀이 금융 주제를 분석하고 발표하며, 신문 스터디와 공모전, 금융권 선배 멘토링을 운영합니다.",
+        meeting: "매주 목요일 18:00 정기 세미나 · 발표 40분 및 질의응답·토론 20분 · 주 1회 신문 스터디",
+        recruitment: {
+          cohort: "2026학년도 2학기 신입 학회원", deadline: "2026년 7월 10일 23:59",
+          applicationEmail: "hufsvalue15@naver.com", 
+          eligibility: "금융·경제 연구에 관심 있고 1년간 활동할 수 있는 학우",
+          applicationNote: "공식 홈페이지에서 지원서를 내려받아 작성한 뒤 이메일로 제출하는 방식입니다.",
+          schedule: [["서류 마감", "7월 10일 23:59"], ["서류 합격 발표", "7월 12일"], ["면접", "7월 19~20일 12:00~18:00"], ["최종 발표", "7월 21일"], ["OT", "9월 3일"]],
+          activities: [["금융 세미나·신문 스터디", "기업분석, 정책금융, 거시경제 이슈 발표 및 토론"], ["기업분석·투자전략", "산업·사업 분석과 밸류에이션, 거시경제 기반 자산시장 분석"], ["DS/AI", "금융 데이터 분석, 금융공학, LLM·NLP·컴퓨터 비전·추천시스템 스터디"], ["공모전·멘토링", "DB GAPS, 통화정책 경시대회, CFA 리서치 챌린지 등 참가 · 연 4회 정기 멘토링과 홈커밍데이"]],
+          faq: [["수상 사례", "공고에 DB 이노베이션챌린지 대상, 산업통상자원부 공공데이터 활용 공모전 대상, 전국 대학생 리스크 관리 경진대회 최우수상 등이 소개돼 있습니다."], ["졸업생 진출 사례", "공고에 증권사, 은행, 자산운용사, 공공기관, 회계법인 및 일반 기업이 소개돼 있습니다."], ["부학회장 문의", '공식 모집 채널 참고']],
+          audience: []
+        }
+      },
+      {
+        id: "peace-butterfly", name: "평화나비", searchAlias: "Peace Butterfly 국제평화 인권",
+        type: "대학연합동아리", jobs: ["교육", "기획/경영"], sectors: ["공공/ESG", "국제"],
+        days: [], dayNote: "주 1회 세미나 · 요일 공고 미기재", semesters: null,
+        duration: "2026학년도 2학기", options: [], fee: "학기당 25,000원", instagram: "peacenabi_network",
+        recruitingFrom: "2026-08-30T00:00:00+09:00", recruitingUntil: "2026-09-21T00:00:00+09:00",
+        activity: "전쟁의 역사와 국제인권을 공부하고 평화·인권 교육봉사와 현장 탐방을 진행합니다.",
+        overview: "일본군 성노예제 문제를 계기로 시작한 전국 대학생 연합동아리입니다. 전쟁과 국가폭력, 국제인권과 평화를 주제로 세미나를 열고 교육봉사와 현장 답사를 진행합니다.",
+        recruitment: {
+          cohort: "2026학년도 2학기 신입 회원", deadline: "2026년 9월 20일",
+          applyUrl: "https://forms.gle/YAVYxj6UyDRqFV7YA",
+          eligibility: "대학 학부 재학생·휴학생 · 관련 배경지식 없이도 지원 가능",
+          inquiryEmail: "peacebutterflynetwork@gmail.com", 
+          schedule: [["지원 접수", "8월 30일~9월 20일"], ["오리엔테이션", "9월 20일 · 참석 권장"]],
+          activities: [["주간 세미나", "일본군 성노예제와 국제인권, 베트남전쟁과 기억, 이스라엘의 팔레스타인 점령, 평화를 만드는 방법"], ["10월", "독립유공자 후손 기부 마라톤 2026 대학생RUN 공동주최·주관"], ["11월", "평화·인권 교육봉사"], ["수시", "역사·인권·평화 현장 탐방과 답사"]],
+          audience: ["전쟁과 인권, 국제 평화 및 사회 문제에 관심 있는 대학생"]
+        }
+      },
+      ...[
+        { id: "demo-brand-lab", name: "브랜드랩", jobs: ["마케팅/광고"], sectors: ["패션/뷰티"],
+          days: ["화"], start: 4, end: 15, activity: "뷰티 브랜드의 고객을 분석하고 캠페인 기획안을 만듭니다." },
+        { id: "demo-data-studio", name: "데이터스튜디오", jobs: ["IT/개발"], sectors: ["교육"],
+          days: ["수"], start: 5, end: 16, activity: "공개 데이터를 시각화하고 팀별 대시보드를 제작합니다." },
+        { id: "demo-campus-forum", name: "캠퍼스포럼", jobs: ["기획/경영"], sectors: ["공공/ESG", "국제"],
+          days: ["목"], start: 6, end: 17, activity: "국제 이슈와 지속가능성을 주제로 토론하고 정책 제안서를 작성합니다." },
+        { id: "demo-screen-lab", name: "스크린랩", jobs: ["미디어/콘텐츠", "디자인"], sectors: ["미디어/엔터"],
+          days: ["금"], start: 7, end: 18, activity: "캠퍼스 이야기를 인터뷰하고 짧은 영상으로 제작합니다." }
+      ].map(({ start, end, ...club }) => ({
+        ...club, demo: true, type: "학회", semesters: 1, options: ["정기모집"],
+        overview: club.activity,
+        recruitingFrom: `2026-12-${String(start).padStart(2, "0")}T00:00:00+09:00`,
+        recruitingUntil: `2026-12-${end + 1}T00:00:00+09:00`,
+        recruitment: {
+          cohort: "12월 신입 회원 · 시연용", deadline: `2026년 12월 ${end}일 23:59`,
+          eligibility: "지원 일정 확인을 위한 가상 공고입니다.",
+          schedule: [["접수 시작", `12월 ${start}일`], ["접수 마감", `12월 ${end}일 23:59`]],
+          audience: []
+        }
+      }))
+    ];
+
+    const people = [
+      { id: "kim-seoyun", name: "김서윤", email: "seoyun.kim@example.com",
+        graduationYear: 2026, occupation: "IT 서비스 기획자", employer: "루프웨이브 테크", started: "2026년 8월",
+        career: { jobs: ["기획/경영"], sectors: [] },
+        previousJobs: [
+          { occupation: "서비스 기획 인턴", employer: "모노패스 랩", started: "2026년 3월", ended: "2026년 6월" }
+        ],
+        bio: "사용자 인터뷰에서 발견한 문제를 사업 아이디어로 구체화하는 데 관심이 있어요.", records: [
+        { club: "enactus-hufs-seoul", term: "2025년 1학기", role: "지역 상점 인터뷰 및 고객 요구 정리" },
+        { club: "enactus-hufs-seoul", term: "2025년 1학기", role: "지역 상점 고객 여정 정리" },
+        { club: "enactus-hufs-seoul", term: "2025년 1학기", role: "서비스 이용 설문 설계" },
+        { club: "enactus-hufs-seoul", term: "2025년 1학기", role: "프로젝트 성과 발표 자료 제작" },
+        { club: "pirogramming-26", term: "2026년 겨울방학", role: "팀 프로젝트 서비스 기획 및 화면 구현" },
+        { club: "pirogramming-26", term: "2026년 겨울방학", role: "사용자 흐름과 화면 설계" },
+        { club: "pirogramming-26", term: "2026년 겨울방학", role: "검색 결과 화면 구현" },
+        { club: "pirogramming-26", term: "2026년 겨울방학", role: "사용성 테스트와 오류 수정" }
+      ] },
+      { id: "seo-heewon", name: "서희원", email: "heewon.seo@example.com",
+        graduationYear: 2026, occupation: "브랜드 마케터", employer: "다온리프 브랜드랩", started: "2026년 9월",
+        career: { jobs: ["마케팅/광고"], sectors: [] },
+        previousJobs: [
+          { occupation: "캠페인 기획 인턴", employer: "오브릿 크리에이티브", started: "2026년 3월", ended: "2026년 7월" },
+          { occupation: "마케팅 어시스턴트", employer: "여울빛 커뮤니케이션", started: "2026년 1월", ended: "2026년 2월" }
+        ],
+        bio: "다국적 팀에서 프로그램을 운영하고 국제 이슈를 쉽게 전달하는 일을 해봤어요.", records: [
+        { club: "aiesec-hufs", term: "2025년 1학기", role: "교류 프로그램 홍보 메시지 기획과 참가자 반응 분석" },
+        { club: "aiesec-hufs", term: "2025년 1학기", role: "교류 프로그램 홍보 문구 작성" },
+        { club: "aiesec-hufs", term: "2025년 1학기", role: "참가자 오리엔테이션 진행" },
+        { club: "aiesec-hufs", term: "2025년 1학기", role: "참가자 만족도 설문 분석" },
+        { club: "unai-aspire-hufs", term: "2025년 2학기", role: "지속가능발전목표 캠페인 콘텐츠 제작" },
+        { club: "unai-aspire-hufs", term: "2025년 2학기", role: "지속가능발전 사례 조사" },
+        { club: "unai-aspire-hufs", term: "2025년 2학기", role: "캠페인 게시물 편집" },
+        { club: "unai-aspire-hufs", term: "2025년 2학기", role: "캠페인 결과 리포트 작성" }
+      ] },
+      { id: "lim-jiyeon", name: "임지연", email: "jiyeon.lim@example.com",
+        graduationYear: 2025, occupation: "기자", employer: "시티레터 미디어", started: "2026년 1월",
+        career: { jobs: ["미디어/콘텐츠"], sectors: ["미디어/엔터"] },
+        bio: "지역과 사회 문제를 취재하고 독자가 이해하기 쉬운 글로 정리하는 데 관심이 있어요.", records: [
+        { club: "howoe", term: "2025년 1학기", role: "교내 이슈 인터뷰 및 기사 초안 작성" },
+        { club: "unai-aspire-hufs", term: "2025년 2학기", role: "교육 격차 사례 조사 및 토론 진행" }
+      ] },
+      { id: "park-seonghun", name: "박성훈", email: "seonghun.park@example.com",
+        graduationYear: 2026, occupation: "리서치 애널리스트", employer: "솔마루증권", started: "2026년 8월",
+        career: { jobs: ["금융"], sectors: ["금융/보험"] },
+        previousJobs: [
+          { occupation: "리서치 인턴", employer: "파인베일 투자리서치", started: "2026년 3월", ended: "2026년 6월" }
+        ],
+        bio: "기업의 숫자를 읽고 산업 구조와 연결해 투자 아이디어를 만드는 걸 좋아해요.", records: [
+        { club: "fis-hufs", term: "2025년 1학기", role: "기업 재무제표 분석 및 스터디 발표" },
+        { club: "fis-hufs", term: "2025년 1학기", role: "업종별 수익성 지표 정리" },
+        { club: "fis-hufs", term: "2025년 1학기", role: "현금흐름 분석 스터디 진행" },
+        { club: "fis-hufs", term: "2025년 1학기", role: "동종 기업 밸류에이션 비교" },
+        { club: "gvif-hufs", term: "2025년 2학기", role: "반도체 산업 비교 및 투자 리포트 작성" },
+        { club: "gvif-hufs", term: "2025년 2학기", role: "반도체 공급망 자료 조사" },
+        { club: "gvif-hufs", term: "2025년 2학기", role: "투자 가설과 위험 요인 정리" },
+        { club: "gvif-hufs", term: "2025년 2학기", role: "투자 리포트 발표 및 피드백 반영" }
+      ] },
+      { id: "park-jongseong", name: "박종성", email: "jongseong.park@example.com",
+        graduationYear: 2026, occupation: "해외영업 담당자", employer: "노바브릿지 트레이딩", started: "2026년 7월",
+        career: { jobs: ["영업/CS"], sectors: ["유통/커머스", "국제"] },
+        bio: "해외시장 조사와 유통 전략에 관심이 있고 팀에서 조사 내용을 발표 자료로 정리했어요.", records: [
+        { club: "postrade-hufs", term: "2025년 1학기", role: "동남아 소비재 기업의 해외 매출과 유통 구조 분석" },
+        { club: "mast-hufs", term: "2025년 2학기", role: "브랜드 해외 진출 사례 분석" }
+      ] },
+      { id: "kim-seonu", name: "김선우", email: "seonu.kim@example.com",
+        graduationYear: 2026, occupation: "콘텐츠 마케터", employer: "프레임웨이 스튜디오", started: "2026년 4월",
+        career: { jobs: ["마케팅/광고"], sectors: ["미디어/엔터"] },
+        bio: "인터뷰와 글쓰기를 좋아하고 행사 콘텐츠를 처음 기획할 때 무엇부터 정하는지 이야기할 수 있어요.", records: [
+        { club: "howoe", term: "2025년 1학기", role: "교내 행사 취재 및 인터뷰 기사 편집" },
+        { club: "howoe", term: "2025년 1학기", role: "취재 대상 섭외 및 질문지 작성" },
+        { club: "howoe", term: "2025년 1학기", role: "인터뷰 녹취 정리와 사실 확인" },
+        { club: "howoe", term: "2025년 1학기", role: "기사 제목과 요약 문구 편집" },
+        { club: "aiesec-hufs", term: "2025년 2학기", role: "교류 행사 홍보 문구 및 참가자 안내 제작" },
+        { club: "aiesec-hufs", term: "2025년 2학기", role: "교류 행사 콘텐츠 일정표 작성" },
+        { club: "aiesec-hufs", term: "2025년 2학기", role: "참가 후기 인터뷰 및 카드뉴스 제작" },
+        { club: "aiesec-hufs", term: "2025년 2학기", role: "홍보 채널별 반응 정리" }
+      ] },
+      { id: "lim-jaebeom", name: "임재범", email: "jaebeom.lim@example.com",
+        graduationYear: 2026, occupation: "데이터 분석가", employer: "해온은행", started: "2026년 9월",
+        career: { jobs: ["IT/개발"], sectors: ["금융/보험"] },
+        bio: "개발과 금융에 관심이 있어 데이터를 직접 정리하고 화면으로 보여주는 작업을 해봤어요.", records: [
+        { club: "fis-hufs", term: "2025년 2학기", role: "업종별 재무지표 비교 자료 작성" },
+        { club: "fis-hufs", term: "2025년 2학기", role: "재무 데이터 수집 기준 정리" },
+        { club: "fis-hufs", term: "2025년 2학기", role: "결측값과 지표 단위 검토" },
+        { club: "fis-hufs", term: "2025년 2학기", role: "업종별 비교 차트 제작" },
+        { club: "pirogramming-26", term: "2026년 겨울방학", role: "팀 프로젝트 데이터 저장 및 조회 기능 구현" },
+        { club: "pirogramming-26", term: "2026년 겨울방학", role: "팀 프로젝트 데이터 모델 설계" },
+        { club: "pirogramming-26", term: "2026년 겨울방학", role: "조회 화면과 서버 데이터 연결" },
+        { club: "pirogramming-26", term: "2026년 겨울방학", role: "검색 오류 재현 및 수정 확인" }
+      ] },
+      { id: "choi-jiwon", name: "최지원", email: "jiwon.choi@example.com",
+        bio: "환경 이슈를 다루는 팀에서 캠페인 기획부터 현장 운영까지 경험했어요.", records: [
+        { club: "enactus-hufs-seoul", term: "2025년 2학기", role: "다회용기 이용자 설문 및 운영 개선안 제안" }
+      ] },
+      { id: "lee-jiyeon", name: "이지연", email: "jiyeon.lee@example.com",
+        bio: "해외 소비자의 구매 방식에 관심이 있고 시장 조사 결과를 진출 전략으로 정리하는 일을 좋아해요.", records: [
+        { club: "mast-hufs", term: "2026년 1학기", role: "경쟁사 비교 및 고객군별 진출 전략 작성" }
+      ] },
+      { id: "jeong-hyeonjin", name: "정현진", email: "hyeonjin.jeong@example.com",
+        graduationYear: 2026, occupation: "펀드 애널리스트", employer: "마루결자산운용", started: "2026년 10월",
+        career: { jobs: ["금융"], sectors: ["금융/보험"] },
+        bio: "콘텐츠 산업의 수익 구조와 해외 유통 방식에 관심이 있어요.", records: [
+        { club: "gvif-hufs", term: "2025년 1학기", role: "콘텐츠 기업의 수익 구조 비교" },
+        { club: "hif-hufs", term: "2026년 2학기", role: "콘텐츠 산업의 자산시장 전망과 투자전략 발표" }
+      ] },
+      { id: "han-yujin", name: "한유진", email: "han-yujin@example.com",
+        graduationYear: 2026, occupation: "서비스 기획자", employer: "온더루트 테크", started: "2026년 7월",
+        career: { jobs: ["기획/경영"], sectors: [] },
+        bio: "지역 공방 고객 인터뷰, 서비스 경쟁사 비교 경험을 나눌 수 있어요.", records: [
+        { club: "enactus-hufs-seoul", term: "2025년 2학기", role: "지역 공방 고객 인터뷰" },
+        { club: "mast-hufs", term: "2026년 1학기", role: "서비스 경쟁사 비교" }
+      ] },
+      { id: "kang-minseo", name: "강민서", email: "kang-minseo@example.com",
+        graduationYear: 2026, occupation: "콘텐츠 에디터", employer: "여백미디어", started: "2026년 8월",
+        career: { jobs: ["미디어/콘텐츠"], sectors: ["미디어/엔터"] },
+        bio: "교류 행사 참가자 모집 콘텐츠 작성 및 편집, 행사 취재와 사진 편집 경험을 나눌 수 있어요.", records: [
+        { club: "aiesec-hufs", term: "2025년 2학기", role: "교류 행사 참가자 모집 콘텐츠 작성 및 편집" },
+        { club: "howoe", term: "2026년 1학기", role: "행사 취재와 사진 편집" }
+      ] },
+      { id: "yoon-dohyun", name: "윤도현", email: "yoon-dohyun@example.com",
+        graduationYear: 2026, occupation: "신용 리스크 분석가", employer: "푸른결은행", started: "2026년 9월",
+        career: { jobs: ["금융"], sectors: ["금융/보험"] },
+        bio: "은행업 재무제표 비교, 채권 시장 동향 정리 경험을 나눌 수 있어요.", records: [
+        { club: "fis-hufs", term: "2025년 2학기", role: "은행업 재무제표 비교" },
+        { club: "hif-hufs", term: "2026년 2학기", role: "금리와 신용스프레드 변화에 따른 채권 리스크 분석" }
+      ] },
+      { id: "jung-haeun", name: "정하은", email: "jung-haeun@example.com",
+        graduationYear: 2026, occupation: "사회공헌 담당자", employer: "다리숲재단", started: "2026년 10월",
+        career: { jobs: ["기획/경영"], sectors: ["공공/ESG"] },
+        bio: "기후 교육 캠페인 설계, 지역 상점 설문 분석 경험을 나눌 수 있어요.", records: [
+        { club: "unai-aspire-hufs", term: "2025년 2학기", role: "기후 교육 캠페인 설계" },
+        { club: "enactus-hufs-seoul", term: "2026년 1학기", role: "지역 상점 설문 분석" }
+      ] },
+      { id: "oh-junyoung", name: "오준영", email: "oh-junyoung@example.com",
+        graduationYear: 2026, occupation: "해외영업 담당자", employer: "웨이포트 무역", started: "2026년 11월",
+        career: { jobs: ["영업/CS"], sectors: ["유통/커머스", "국제"] },
+        bio: "베트남 소비재 기업의 현지 판매채널과 해외 매출 분석, 해외 진출 사례 발표 경험을 나눌 수 있어요.", records: [
+        { club: "postrade-hufs", term: "2025년 2학기", role: "베트남 소비재 기업의 현지 판매채널과 해외 매출 분석" },
+        { club: "mast-hufs", term: "2026년 1학기", role: "해외 진출 사례 발표" }
+      ] },
+      { id: "baek-soyeon", name: "백소연", email: "baek-soyeon@example.com",
+        graduationYear: 2026, occupation: "기자", employer: "라운드페이지 미디어", started: "2026년 7월",
+        career: { jobs: ["미디어/콘텐츠"], sectors: ["미디어/엔터"] },
+        bio: "교내 전시 인터뷰 경험을 나눌 수 있어요.", records: [
+        { club: "howoe", term: "2025년 2학기", role: "교내 전시 인터뷰" },
+        { club: "cultureuniver", term: "2026년 2학기", role: "전시 관람객 인터뷰와 홍보 사례 조사" }
+      ] },
+      { id: "moon-taehyun", name: "문태현", email: "moon-taehyun@example.com",
+        graduationYear: 2026, occupation: "백엔드 개발자", employer: "클라우드모어", started: "2026년 8월",
+        career: { jobs: ["IT/개발"], sectors: [] },
+        bio: "학내 행사 검색 기능 개발, 기업 실적 표준화 경험을 나눌 수 있어요.", records: [
+        { club: "pirogramming-26", term: "2026년 겨울방학", role: "학내 행사 검색 기능 개발" },
+        { club: "fis-hufs", term: "2026년 1학기", role: "기업 실적 표준화" }
+      ] },
+      { id: "shin-yejin", name: "신예진", email: "shin-yejin@example.com",
+        graduationYear: 2026, occupation: "투자 리서치 담당자", employer: "한들투자리서치", started: "2026년 9월",
+        career: { jobs: ["금융"], sectors: ["금융/보험"] },
+        bio: "소비재 투자 아이디어를 발표하고 기업의 매출 전망과 적정 가치를 분석한 경험이 있어요.", records: [
+        { club: "gvif-hufs", term: "2025년 2학기", role: "소비재 투자 아이디어 발표" },
+        { club: "hif-hufs", term: "2026년 2학기", role: "소비재 기업의 매출 추정과 밸류에이션 리포트 작성" }
+      ] },
+      { id: "kwon-minjae", name: "권민재", email: "kwon-minjae@example.com",
+        graduationYear: 2026, occupation: "교육 프로그램 운영자", employer: "이음스텝 교육", started: "2026년 10월",
+        career: { jobs: ["교육"], sectors: ["교육"] },
+        bio: "교류 프로그램 일정 조율 경험을 나눌 수 있어요.", records: [
+        { club: "aiesec-hufs", term: "2025년 2학기", role: "교류 프로그램 일정 조율" }
+      ] },
+      { id: "cho-arin", name: "조아린", email: "cho-arin@example.com",
+        graduationYear: 2026, occupation: "사업 운영 매니저", employer: "리턴필드", started: "2026년 11월",
+        career: { jobs: ["기획/경영"], sectors: [] },
+        bio: "기부 물품 회수 과정 개선, 자원순환 워크숍 진행 경험을 나눌 수 있어요.", records: [
+        { club: "enactus-hufs-seoul", term: "2025년 2학기", role: "기부 물품 회수 과정 개선" },
+        { club: "unai-aspire-hufs", term: "2026년 1학기", role: "자원순환 워크숍 진행" }
+      ] },
+      { id: "nam-jisoo", name: "남지수", email: "nam-jisoo@example.com",
+        graduationYear: 2026, occupation: "글로벌 콘텐츠 마케터", employer: "브릿지온 콘텐츠", started: "2026년 7월",
+        career: { jobs: ["마케팅/광고"], sectors: ["미디어/엔터", "국제"] },
+        bio: "유럽 이커머스 기업의 현지 광고와 고객 유입 전략 비교, 유학생 인터뷰 기사 작성 경험을 나눌 수 있어요.", records: [
+        { club: "postrade-hufs", term: "2025년 2학기", role: "유럽 이커머스 기업의 현지 광고와 고객 유입 전략 비교" },
+        { club: "howoe", term: "2026년 1학기", role: "유학생 인터뷰 기사 작성" }
+      ] },
+      { id: "song-dongwook", name: "송동욱", email: "song-dongwook@example.com",
+        graduationYear: 2026, occupation: "재무기획 담당자", employer: "모람인더스트리", started: "2026년 8월",
+        career: { jobs: ["기획/경영"], sectors: [] },
+        bio: "기업 현금흐름 비교 경험을 나눌 수 있어요.", records: [
+        { club: "fis-hufs", term: "2025년 2학기", role: "기업 현금흐름 비교" },
+        { club: "okoflow-hufs", term: "2026년 2학기", role: "투자와 금융화 세미나 자료 정리" }
+      ] },
+      { id: "ryu-sumin", name: "류수민", email: "ryu-sumin@example.com",
+        graduationYear: 2026, occupation: "프론트엔드 개발자", employer: "위브노트 테크", started: "2026년 9월",
+        career: { jobs: ["IT/개발"], sectors: [] },
+        bio: "스터디 일정 공유 화면 구현, 참여자 인터뷰를 바탕으로 신청 화면 프로토타입 제작 경험을 나눌 수 있어요.", records: [
+        { club: "pirogramming-26", term: "2026년 겨울방학", role: "스터디 일정 공유 화면 구현" },
+        { club: "enactus-hufs-seoul", term: "2026년 1학기", role: "참여자 인터뷰를 바탕으로 신청 화면 프로토타입 제작" }
+      ] },
+      { id: "jang-hyewon", name: "장혜원", email: "jang-hyewon@example.com",
+        graduationYear: 2026, occupation: "뷰티 브랜드 마케터", employer: "하버리프 코스메틱스", started: "2026년 10월",
+        career: { jobs: ["마케팅/광고"], sectors: ["패션/뷰티"] },
+        bio: "뷰티 브랜드 고객군 분석 경험을 나눌 수 있어요.", records: [
+        { club: "mast-hufs", term: "2025년 2학기", role: "뷰티 브랜드 고객군 분석" },
+        { club: "cultureuniver", term: "2026년 2학기", role: "패션 전시 관람객을 위한 캠페인 기획" }
+      ] },
+      { id: "bae-jaehyun", name: "배재현", email: "bae-jaehyun@example.com",
+        graduationYear: 2026, occupation: "펀드 운용 지원 담당자", employer: "누리결자산운용", started: "2026년 11월",
+        career: { jobs: ["금융"], sectors: ["금융/보험"] },
+        bio: "운송업 기업 가치 비교, 수출 계약 조건 사례 조사 경험을 나눌 수 있어요.", records: [
+        { club: "gvif-hufs", term: "2025년 2학기", role: "운송업 기업 가치 비교" },
+        { club: "postrade-hufs", term: "2026년 1학기", role: "수출 계약 조건 사례 조사" }
+      ] },
+      { id: "no-yewon", name: "노예원", email: "no-yewon@example.com",
+        graduationYear: 2026, occupation: "교육 콘텐츠 기획자", employer: "다음길 러닝", started: "2026년 7월",
+        career: { jobs: ["교육"], sectors: ["교육"] },
+        bio: "교육 접근성 사례 발표, 참가자 오리엔테이션 진행 경험을 나눌 수 있어요.", records: [
+        { club: "unai-aspire-hufs", term: "2025년 2학기", role: "교육 접근성 사례 발표" },
+        { club: "aiesec-hufs", term: "2026년 1학기", role: "참가자 오리엔테이션 진행" }
+      ] },
+      { id: "seo-dongmin", name: "서동민", email: "seo-dongmin@example.com",
+        graduationYear: 2026, occupation: "영상 제작자", employer: "모션하버 스튜디오", started: "2026년 8월",
+        career: { jobs: ["미디어/콘텐츠"], sectors: ["미디어/엔터"] },
+        bio: "동아리 박람회 현장 영상 취재와 편집 경험을 나눌 수 있어요.", records: [
+        { club: "howoe", term: "2025년 2학기", role: "동아리 박람회 현장 영상 취재와 편집" },
+        { club: "cultureuniver", term: "2026년 2학기", role: "영화제 소개 영상 구성안 제작" }
+      ] },
+      { id: "han-gaeun", name: "한가은", email: "han-gaeun@example.com",
+        graduationYear: 2026, occupation: "상품기획 담당자", employer: "포레인 리빙", started: "2026년 9월",
+        career: { jobs: ["기획/경영"], sectors: ["유통/커머스"] },
+        bio: "다회용기 사용성 조사, 친환경 제품 수익 모델 검토 경험을 나눌 수 있어요.", records: [
+        { club: "enactus-hufs-seoul", term: "2025년 2학기", role: "다회용기 사용성 조사" },
+        { club: "mast-hufs", term: "2026년 1학기", role: "친환경 제품 수익 모델 검토" }
+      ] },
+      { id: "oh-hyeonwoo", name: "오현우", email: "oh-hyeonwoo@example.com",
+        graduationYear: 2026, occupation: "QA 엔지니어", employer: "테스트브릿지", started: "2026년 10월",
+        career: { jobs: ["IT/개발"], sectors: [] },
+        bio: "동아리 신청 폼과 검증 기능 개발 경험을 나눌 수 있어요.", records: [
+        { club: "pnp-security-hufs", term: "2026년 2학기", role: "웹 프로젝트의 보안·입력 검증 체크리스트 작성" },
+        { club: "pirogramming-26", term: "2026년 겨울방학", role: "동아리 신청 폼과 검증 기능 개발" }
+      ] },
+      { id: "im-sua", name: "임수아", email: "im-sua@example.com",
+        graduationYear: 2026, occupation: "시장조사 담당자", employer: "스코프라인 리서치", started: "2026년 11월",
+        career: { jobs: ["기획/경영"], sectors: ["국제"] },
+        bio: "해외 교류 참가자 피드백 분석, 일본 소비재 시장 조사 경험을 나눌 수 있어요.", records: [
+        { club: "aiesec-hufs", term: "2025년 2학기", role: "해외 교류 참가자 피드백 분석" },
+        { club: "postrade-hufs", term: "2026년 1학기", role: "일본 소비재 시장 조사" }
+      ] },
+      { id: "jang-junseo", name: "장준서", email: "jang-junseo@example.com",
+        graduationYear: 2026, occupation: "보험 상품 데이터 분석가", employer: "다온길손해보험", started: "2026년 7월",
+        career: { jobs: ["금융"], sectors: ["금융/보험"] },
+        bio: "보험사 실적 발표 자료 분석 경험을 나눌 수 있어요.", records: [
+        { club: "fis-hufs", term: "2025년 2학기", role: "보험사 실적 발표 자료 분석" },
+        { club: "the-hunters", term: "2026년 2학기", role: "모의투자 포트폴리오 변동 요인 분석" }
+      ] },
+      { id: "jeon-harin", name: "전하린", email: "jeon-harin@example.com",
+        graduationYear: 2026, occupation: "정책 연구원", employer: "시민경로 연구소", started: "2026년 8월",
+        career: { jobs: ["기타"], sectors: ["공공/ESG"] },
+        bio: "교내 안전 관련 기사 작성, 지역 안전 정책 자료 조사 경험을 나눌 수 있어요.", records: [
+        { club: "howoe", term: "2025년 2학기", role: "교내 안전 관련 기사 작성" },
+        { club: "unai-aspire-hufs", term: "2026년 1학기", role: "지역 안전 정책 자료 조사" }
+      ] },
+      { id: "kim-daeun", name: "김다은", email: "kim-daeun@example.com",
+        graduationYear: 2026, occupation: "UX 디자이너", employer: "스튜디오 여울선", started: "2026년 9월",
+        career: { jobs: ["디자인"], sectors: [] },
+        bio: "앱 온보딩 사례 비교, 프로토타입 사용성 개선 경험을 나눌 수 있어요.", records: [
+        { club: "mast-hufs", term: "2025년 2학기", role: "앱 온보딩 사례 비교" },
+        { club: "pirogramming-26", term: "2026년 겨울방학", role: "프로토타입 사용성 개선" }
+      ] },
+      { id: "lee-geonwoo", name: "이건우", email: "lee-geonwoo@example.com",
+        graduationYear: 2026, occupation: "물류 운영 담당자", employer: "포트리본 로지스틱스", started: "2026년 10월",
+        career: { jobs: ["물류/유통"], sectors: ["유통/커머스"] },
+        bio: "물류비와 배송 조건 비교 경험을 나눌 수 있어요.", records: [
+        { club: "postrade-hufs", term: "2025년 2학기", role: "물류비와 배송 조건 비교" },
+        { club: "the-hunters", term: "2026년 2학기", role: "운송업 투자 스터디에서 운임과 배송망 운영 지표 비교" }
+      ] },
+      { id: "hong-seoha", name: "홍서하", email: "hong-seoha@example.com",
+        bio: "미디어 기업 매출 구성 비교, 학생 창작자 인터뷰 경험을 나눌 수 있어요.", records: [
+        { club: "gvif-hufs", term: "2025년 2학기", role: "미디어 기업 매출 구성 비교" },
+        { club: "howoe", term: "2026년 1학기", role: "학생 창작자 인터뷰" }
+      ] },
+      { id: "min-jungho", name: "민정호", email: "min-jungho@example.com",
+        bio: "기후 정책 토론 자료 정리 경험을 나눌 수 있어요.", records: [
+        { club: "unai-aspire-hufs", term: "2025년 2학기", role: "기후 정책 토론 자료 정리" },
+        { club: "peace-butterfly", term: "2026년 2학기", role: "국제인권 세미나 토론 자료 정리" }
+      ] },
+      { id: "chae-yuna", name: "채유나", email: "chae-yuna@example.com",
+        bio: "교류 행사 홍보물 제작, 지역 행사 참가자 안내 경험을 나눌 수 있어요.", records: [
+        { club: "aiesec-hufs", term: "2025년 2학기", role: "교류 행사 홍보물 제작" },
+        { club: "enactus-hufs-seoul", term: "2026년 1학기", role: "지역 행사 참가자 안내" }
+      ] },
+      { id: "yang-hyejin", name: "양혜진", email: "yang-hyejin@example.com",
+        bio: "모바일 탐색 화면 구현 경험을 나눌 수 있어요.", records: [
+        { club: "pnp-security-hufs", term: "2026년 2학기", role: "AI 보안 스터디 기록 작성" },
+        { club: "pirogramming-26", term: "2026년 겨울방학", role: "모바일 탐색 화면 구현" }
+      ] },
+      { id: "ko-seungmin", name: "고승민", email: "ko-seungmin@example.com",
+        bio: "기업 비교 스터디 진행, 반도체 기업 실적 분석 경험을 나눌 수 있어요.", records: [
+        { club: "fis-hufs", term: "2025년 2학기", role: "기업 비교 스터디 진행" },
+        { club: "gvif-hufs", term: "2026년 1학기", role: "반도체 기업 실적 분석" }
+      ] },
+      { id: "son-jiwoo", name: "손지우", email: "son-jiwoo@example.com",
+        bio: "시장 진입 제안서 작성 경험을 나눌 수 있어요.", records: [
+        { club: "mast-hufs", term: "2025년 2학기", role: "시장 진입 제안서 작성" },
+        { club: "the-hunters", term: "2026년 2학기", role: "투자 기초 강의 정리와 모의투자 기록 공유" }
+      ] },
+      { id: "jeong-seoyeon", name: "정서연", email: "seoyeon.jeong@example.com",
+        graduationYear: 2026, occupation: "뷰티 퍼포먼스 마케터", employer: "라운드블룸 코스메틱스", started: "2026년 8월",
+        career: { jobs: ["마케팅/광고"], sectors: ["패션/뷰티"] },
+        bio: "스킨케어 신제품 광고를 운영하고, 소재별 구매 전환 데이터를 분석해요.", records: [
+        { club: "mast-hufs", term: "2025년 2학기", role: "스킨케어 브랜드 광고 소재와 구매 경로 분석" }
+      ] },
+      { id: "woo-jimin", name: "우지민", email: "jimin.woo@example.com",
+        graduationYear: 2026, occupation: "패션 상품기획 MD", employer: "모노스티치 어패럴", started: "2026년 7월",
+        career: { jobs: ["기획/경영", "물류/유통"], sectors: ["패션/뷰티"] },
+        bio: "시즌별 판매 데이터를 보고 의류 상품 구성과 초도 발주량을 정해요.", records: [
+        { club: "postrade-hufs", term: "2025년 2학기", role: "의류 상장사 리포트의 상품 구성과 해외 유통 채널 비교" },
+        { club: "mast-hufs", term: "2026년 1학기", role: "시즌 의류 가격대와 상품 구성 제안" }
+      ] },
+      { id: "choi-haerin", name: "최해린", email: "haerin.choi@example.com",
+        graduationYear: 2026, occupation: "뷰티 패키지 디자이너", employer: "소프트페탈 뷰티", started: "2026년 9월",
+        career: { jobs: ["디자인"], sectors: ["패션/뷰티"] },
+        bio: "색조 화장품 패키지를 디자인하고 인쇄용 샘플을 검토해요.", records: [
+        { club: "enactus-hufs-seoul", term: "2025년 2학기", role: "리필형 제품 패키지 목업 제작과 사용자 피드백 정리" }
+      ] },
+      { id: "yoon-seoa", name: "윤서아", email: "yoon-seoa@example.com",
+        graduationYear: 2026, occupation: "AI 정책 연구원", employer: "디지털사회연구소", started: "2026년 10월",
+        career: { jobs: ["기타"], sectors: ["공공/ESG"] },
+        previousJobs: [{ occupation: "AI 정책 연구 인턴", employer: "넥스트시빅랩", started: "2026년 3월", ended: "2026년 7월" }],
+        bio: "AI 윤리 세미나 발제 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "sai", term: "2026년 2학기", role: "AI 윤리 세미나 발제" },
+          { club: "tradix", term: "2026년 2학기", role: "이차전지 공급망 비교" }
+        ] },
+      { id: "kang-taemin", name: "강태민", email: "kang-taemin@example.com",
+        graduationYear: 2026, occupation: "무역 데이터 분석가", employer: "마켓웨이 통상연구소", started: "2026년 11월",
+        career: { jobs: ["기획/경영"], sectors: ["국제"] },
+        previousJobs: [{ occupation: "산업 리서치 인턴", employer: "아시아데이터랩", started: "2026년 3월", ended: "2026년 7월" }],
+        bio: "공공 무역 통계를 시각화하는 웹 대시보드 실습 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "gdg-hufs", term: "2026년 2학기", role: "공공 무역 통계를 시각화하는 웹 대시보드 실습" },
+          { club: "tradix", term: "2026년 2학기", role: "반도체 무역 지표 수집 및 공급망 분석" }
+        ] },
+      { id: "moon-chaewon", name: "문채원", email: "moon-chaewon@example.com",
+        graduationYear: 2026, occupation: "콘텐츠 에디터", employer: "데일리폴드 미디어", started: "2026년 10월",
+        career: { jobs: ["미디어/콘텐츠"], sectors: ["미디어/엔터"] },
+        previousJobs: [{ occupation: "기사 편집 인턴", employer: "페이지문 뉴스룸", started: "2026년 3월", ended: "2026년 7월" }],
+        bio: "동북아 외교 이슈 브리핑 원고 작성 및 편집 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "paz", term: "2026년 2학기", role: "동북아 외교 이슈 브리핑 원고 작성 및 편집" },
+          { club: "hufs-usia", term: "2026년 2학기", role: "이중언어 행사 자료의 용어와 문장 교열" }
+        ] },
+      { id: "shin-doyun", name: "신도윤", email: "shin-doyun@example.com",
+        graduationYear: 2026, occupation: "정책 연구원", employer: "오픈리전 정책센터", started: "2026년 11월",
+        career: { jobs: ["기타"], sectors: ["공공/ESG"] },
+        previousJobs: [{ occupation: "국제정세 조사 인턴", employer: "동아시아정책랩", started: "2026년 3월", ended: "2026년 7월" }],
+        bio: "한·중·일 청년 창업 지원 정책 사례 비교 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "oval-korea", term: "2026년 2학기", role: "한·중·일 청년 창업 지원 정책 사례 비교" },
+          { club: "comma-magazine", term: "2026년 2학기", role: "문화산업 지원 정책을 비교하는 기획 기사 작성" }
+        ] },
+      { id: "baek-yurim", name: "백유림", email: "baek-yurim@example.com",
+        graduationYear: 2026, occupation: "한영 통번역 담당자", employer: "링고브릿지", started: "2026년 10월",
+        career: { jobs: ["기타"], sectors: ["국제"] },
+        previousJobs: [{ occupation: "번역 검수 인턴", employer: "크로스워드 랩", started: "2026년 3월", ended: "2026년 7월" }],
+        bio: "영상 대본 공동 번역 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "dubclub", term: "2026년 2학기", role: "영상 대본 공동 번역" },
+          { club: "misstake1", term: "2026년 2학기", role: "드라마팀 영상의 한영 자막 번역과 검수" }
+        ] },
+      { id: "oh-jiho", name: "오지호", email: "oh-jiho@example.com",
+        graduationYear: 2026, occupation: "국제행사 기획자", employer: "포럼웨이", started: "2026년 11월",
+        career: { jobs: ["기획/경영"], sectors: ["국제"] },
+        previousJobs: [{ occupation: "행사 운영 인턴", employer: "넥스트포럼", started: "2026년 3월", ended: "2026년 7월" }],
+        bio: "국제관계 심포지엄 세션 진행표와 참가자 안내 자료 작성 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "iri-hufs", term: "2026년 2학기", role: "국제관계 심포지엄 세션 진행표와 참가자 안내 자료 작성" },
+          { club: "hds", term: "2026년 2학기", role: "연합 영어토론 세션 일정과 참가팀 운영" }
+        ] },
+      { id: "jang-nahyeon", name: "장나현", email: "jang-nahyeon@example.com",
+        graduationYear: 2026, occupation: "브랜드 콘텐츠 마케터", employer: "레터폴 콘텐츠", started: "2026년 10월",
+        career: { jobs: ["마케팅/광고"], sectors: ["미디어/엔터"] },
+        previousJobs: [{ occupation: "콘텐츠 제작 인턴", employer: "데일리프레임", started: "2026년 3월", ended: "2026년 7월" }],
+        bio: "패션 매거진 카드뉴스 디자인 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "the-moda", term: "2026년 2학기", role: "패션 매거진 카드뉴스 디자인" },
+          { club: "humans-of-hufs", term: "2026년 2학기", role: "게릴라 인터뷰 작성과 검수" }
+        ] },
+      { id: "song-jihwan", name: "송지환", email: "song-jihwan@example.com",
+        graduationYear: 2026, occupation: "영상 편집자", employer: "컷라인 스튜디오", started: "2026년 11월",
+        career: { jobs: ["미디어/콘텐츠"], sectors: ["미디어/엔터"] },
+        previousJobs: [{ occupation: "영상 편집 인턴", employer: "필름브릿지", started: "2026년 3월", ended: "2026년 7월" }],
+        bio: "AI 서비스 데모 영상 편집과 자막 제작 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "mosaic-hufs", term: "2026년 2학기", role: "AI 서비스 데모 영상 편집과 자막 제작" },
+          { club: "otgam-hufs", term: "2026년 2학기", role: "FW 화보 촬영 현장 영상 편집" }
+        ] },
+      { id: "nam-subin", name: "남수빈", email: "nam-subin@example.com",
+        graduationYear: 2026, occupation: "국제협력 사업 담당자", employer: "리전커넥트재단", started: "2026년 10월",
+        career: { jobs: ["기획/경영"], sectors: ["국제"] },
+        previousJobs: [{ occupation: "국제사업 인턴", employer: "커먼스네트워크", started: "2026년 3월", ended: "2026년 7월" }],
+        bio: "아시아 시장 산학협력 사례 조사와 파트너 역할 정리 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "mapi-hufs", term: "2026년 2학기", role: "아시아 시장 산학협력 사례 조사와 파트너 역할 정리" },
+          { club: "hufsavers", term: "2026년 2학기", role: "ESG 연합 프로젝트 협력 일정 조율과 제안서 작성" }
+        ] },
+      { id: "kwon-hyeonwoo", name: "권현우", email: "kwon-hyeonwoo@example.com",
+        graduationYear: 2026, occupation: "국제행사 홍보 담당자", employer: "브릿지포럼", started: "2026년 11월",
+        career: { jobs: ["마케팅/광고"], sectors: ["국제"] },
+        previousJobs: [{ occupation: "행사 홍보 인턴", employer: "어젠다커넥트", started: "2026년 3월", ended: "2026년 7월" }],
+        bio: "유학생 문화 교류 행사 홍보 콘텐츠와 참가 안내 제작 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "isf-hufs", term: "2026년 2학기", role: "유학생 문화 교류 행사 홍보 콘텐츠와 참가 안내 제작" },
+          { club: "sai", term: "2026년 2학기", role: "AI 윤리 공개 세미나 홍보 문구와 참석 안내 제작" }
+        ] },
+      { id: "seo-dayeon", name: "서다연", email: "seo-dayeon@example.com",
+        graduationYear: 2026, occupation: "패션 콘텐츠 마케터", employer: "스티치플로우", started: "2026년 10월",
+        career: { jobs: ["마케팅/광고"], sectors: ["패션/뷰티"] },
+        previousJobs: [{ occupation: "패션 매거진 편집 인턴", employer: "폼앤리프", started: "2026년 3월", ended: "2026년 7월" }],
+        bio: "캠퍼스 패션 트렌드 인터뷰와 카드뉴스 제작 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "hufs-alli", term: "2026년 2학기", role: "캠퍼스 패션 트렌드 인터뷰와 카드뉴스 제작" },
+          { club: "gdg-hufs", term: "2026년 2학기", role: "기술 세션 홍보용 카드뉴스와 후기 콘텐츠 제작" }
+        ] },
+      { id: "bae-junhyeok", name: "배준혁", email: "bae-junhyeok@example.com",
+        graduationYear: 2026, occupation: "영상 콘텐츠 PD", employer: "로우컷 미디어", started: "2026년 11월",
+        career: { jobs: ["미디어/콘텐츠"], sectors: ["미디어/엔터"] },
+        previousJobs: [{ occupation: "영상 제작 인턴", employer: "모션브랜치", started: "2026년 3월", ended: "2026년 7월" }],
+        bio: "행사 현장 사진 촬영 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "hufs-alli", term: "2026년 2학기", role: "행사 현장 사진 촬영" },
+          { club: "paz", term: "2026년 2학기", role: "국제뉴스 브리핑" }
+        ] },
+      { id: "jeong-yuna", name: "정유나", email: "jeong-yuna@example.com",
+        graduationYear: 2026, occupation: "AI 서비스 기획자", employer: "블루클릭 테크", started: "2026년 10월",
+        career: { jobs: ["기획/경영"], sectors: [] },
+        previousJobs: [{ occupation: "서비스 운영 인턴", employer: "아이디어웍스랩", started: "2026년 3월", ended: "2026년 7월" }],
+        bio: "행사 통역 용어 검색 도구의 사용자 요구와 기능 기획 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "hufs-usia", term: "2026년 2학기", role: "행사 통역 용어 검색 도구의 사용자 요구와 기능 기획" },
+          { club: "oval-korea", term: "2026년 2학기", role: "국제 행사 참가자 안내 챗봇의 대화 흐름 기획" }
+        ] },
+      { id: "lim-taeyoung", name: "임태영", email: "lim-taeyoung@example.com",
+        graduationYear: 2026, occupation: "패션 화보 디렉터", employer: "모드프레임 스튜디오", started: "2026년 11월",
+        career: { jobs: ["디자인"], sectors: ["패션/뷰티"] },
+        previousJobs: [{ occupation: "화보 제작 인턴", employer: "스티치렌즈", started: "2026년 3월", ended: "2026년 7월" }],
+        bio: "잡지 표지와 내지 편집 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "comma-magazine", term: "2026년 2학기", role: "잡지 표지와 내지 편집" },
+          { club: "dubclub", term: "2026년 2학기", role: "더빙 녹음과 대본 리딩" }
+        ] },
+      { id: "kim-yerin", name: "김예린", email: "kim-yerin@example.com",
+        graduationYear: 2026, occupation: "뷰티 브랜드 마케터", employer: "멜로우포밍", started: "2026년 10월",
+        career: { jobs: ["마케팅/광고"], sectors: ["패션/뷰티"] },
+        previousJobs: [{ occupation: "브랜드 마케팅 인턴", employer: "블루밍코스", started: "2026년 3월", ended: "2026년 7월" }],
+        bio: "광고팀 뷰티 제품 영상의 타깃과 핵심 메시지 기획 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "misstake1", term: "2026년 2학기", role: "광고팀 뷰티 제품 영상의 타깃과 핵심 메시지 기획" },
+          { club: "the-moda", term: "2026년 2학기", role: "뷰티·패션 협업 콘텐츠와 브랜드 노출 방향 기획" }
+        ] },
+      { id: "lee-doyun", name: "이도윤", email: "lee-doyun@example.com",
+        graduationYear: 2026, occupation: "ESG 컨설턴트", employer: "코먼그라운드 어드바이저리", started: "2026년 11월",
+        career: { jobs: ["기획/경영"], sectors: ["공공/ESG"] },
+        previousJobs: [{ occupation: "ESG 공시 리서치 인턴", employer: "그린스코프랩", started: "2026년 3월", ended: "2026년 7월" }],
+        bio: "기후 공시 정책을 주제로 영어토론 자료 조사 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "hds", term: "2026년 2학기", role: "기후 공시 정책을 주제로 영어토론 자료 조사" },
+          { club: "the-moda", term: "2026년 2학기", role: "가상 패션 브랜드의 친환경 소재와 공급망 기준 비교" }
+        ] },
+      { id: "choi-nayun", name: "최나윤", email: "choi-nayun@example.com",
+        graduationYear: 2026, occupation: "한국어 교육 프로그램 운영자", employer: "언어이음 교육", started: "2026년 10월",
+        career: { jobs: ["교육"], sectors: ["교육"] },
+        bio: "유학생 한국어 학습 경험을 인터뷰하고 사례 정리 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "humans-of-hufs", term: "2026년 2학기", role: "유학생 한국어 학습 경험을 인터뷰하고 사례 정리" },
+          { club: "mosaic-hufs", term: "2026년 2학기", role: "한국어 학습 챗봇의 연습 시나리오 기획" }
+        ] },
+      { id: "hong-jaemin", name: "홍재민", email: "hong-jaemin@example.com",
+        graduationYear: 2026, occupation: "디지털 시민교육 기획자", employer: "열린교실랩", started: "2026년 11월",
+        career: { jobs: ["교육"], sectors: ["교육"] },
+        bio: "패션 이미지 출처 표기와 디지털 활용 안내 자료 제작 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "otgam-hufs", term: "2026년 2학기", role: "패션 이미지 출처 표기와 디지털 활용 안내 자료 제작" },
+          { club: "mapi-hufs", term: "2026년 2학기", role: "청년 대상 디지털 광고 이해 교육 콘텐츠 기획" }
+        ] },
+      { id: "han-sohee", name: "한소희", email: "han-sohee@example.com",
+        graduationYear: 2026, occupation: "무역 운영 담당자", employer: "노스포트 트레이딩", started: "2026년 10월",
+        career: { jobs: ["물류/유통"], sectors: ["국제"] },
+        bio: "공급망 ESG 프로젝트에서 해외 조달 절차와 규제 조사 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "hufsavers", term: "2026년 2학기", role: "공급망 ESG 프로젝트에서 해외 조달 절차와 규제 조사" },
+          { club: "isf-hufs", term: "2026년 2학기", role: "문화 교류 행사 물품 조달과 다국어 배송 안내 정리" }
+        ] },
+      { id: "jo-yejin", name: "조예진", email: "jo-yejin@example.com",
+        graduationYear: 2026, occupation: "웹 프론트엔드 개발자", employer: "스텝코드", started: "2026년 11월",
+        career: { jobs: ["IT/개발"], sectors: [] },
+        bio: "AI 윤리 팀 프로젝트 결과를 소개하는 웹페이지 구현 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "sai", term: "2026년 2학기", role: "AI 윤리 팀 프로젝트 결과를 소개하는 웹페이지 구현" },
+          { club: "tradix", term: "2026년 2학기", role: "제조업 분석 결과를 발표용 웹 대시보드로 구현" }
+        ] },
+      { id: "yoo-geonhee", name: "유건희", email: "yoo-geonhee@example.com",
+        graduationYear: 2026, occupation: "취재기자", employer: "시민뷰 뉴스룸", started: "2026년 10월",
+        career: { jobs: ["미디어/콘텐츠"], sectors: ["미디어/엔터"] },
+        bio: "개발팀 인터뷰를 바탕으로 기술 프로젝트 소개 기사 작성 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "gdg-hufs", term: "2026년 2학기", role: "개발팀 인터뷰를 바탕으로 기술 프로젝트 소개 기사 작성" },
+          { club: "hufs-alli", term: "2026년 2학기", role: "학내 이슈 취재와 기사 작성·교열" }
+        ] },
+      { id: "jeon-seoyun", name: "전서윤", email: "jeon-seoyun@example.com",
+        graduationYear: 2026, occupation: "국제교류 코디네이터", employer: "아시아스텝", started: "2026년 11월",
+        career: { jobs: ["기획/경영"], sectors: ["국제"] },
+        bio: "국제정치 세미나 토론 진행 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "paz", term: "2026년 2학기", role: "국제정치 세미나 토론 진행" },
+          { club: "hufs-usia", term: "2026년 2학기", role: "번역 초안 검수" }
+        ] },
+      { id: "min-jihoo", name: "민지후", email: "min-jihoo@example.com",
+        graduationYear: 2026, occupation: "편집 디자이너", employer: "폴더앤페이지", started: "2026년 10월",
+        career: { jobs: ["디자인"], sectors: ["미디어/엔터"] },
+        bio: "국제 행사 참가자 안내 리플릿 편집 디자인 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "oval-korea", term: "2026년 2학기", role: "국제 행사 참가자 안내 리플릿 편집 디자인" },
+          { club: "comma-magazine", term: "2026년 2학기", role: "겨울호 기사 레이아웃과 홍보물 편집 디자인" }
+        ] },
+      { id: "cha-eunseo", name: "차은서", email: "cha-eunseo@example.com",
+        graduationYear: 2026, occupation: "영상 번역가", employer: "서브라인 콘텐츠", started: "2026년 11월",
+        career: { jobs: ["미디어/콘텐츠"], sectors: ["국제"] },
+        bio: "더빙 영상의 한영 대본 번역과 자막 검수 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "dubclub", term: "2026년 2학기", role: "더빙 영상의 한영 대본 번역과 자막 검수" },
+          { club: "misstake1", term: "2026년 2학기", role: "광고 영상의 한영 자막 초안 작성과 표현 검수" }
+        ] },
+      { id: "yang-hajun", name: "양하준", email: "yang-hajun@example.com",
+        graduationYear: 2026, occupation: "콘텐츠 프로듀서", employer: "시퀀스하우스", started: "2026년 10월",
+        career: { jobs: ["미디어/콘텐츠"], sectors: ["미디어/엔터"] },
+        bio: "심포지엄 기록 영상의 인터뷰 구성과 제작 진행 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "iri-hufs", term: "2026년 2학기", role: "심포지엄 기록 영상의 인터뷰 구성과 제작 진행" },
+          { club: "hds", term: "2026년 2학기", role: "영어토론대회 하이라이트 영상 기획과 촬영 진행" }
+        ] },
+      { id: "shin-yujeong", name: "신유정", email: "shin-yujeong@example.com",
+        graduationYear: 2026, occupation: "국제안보 연구 보조원", employer: "리전인사이트", started: "2026년 11월",
+        career: { jobs: ["기타"], sectors: ["국제"] },
+        bio: "동북아 안보 이슈 자료 조사와 토론용 요약 작성 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "iri-hufs", term: "2026년 2학기", role: "동북아 안보 이슈 자료 조사와 토론용 요약 작성" },
+          { club: "humans-of-hufs", term: "2026년 2학기", role: "교환학생 인터뷰와 동아시아 지역 이슈 배경 자료 조사" }
+        ] },
+      { id: "kang-jihan", name: "강지한", email: "kang-jihan@example.com",
+        bio: "업무 자동화 시나리오 설계 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "mosaic-hufs", term: "2026년 2학기", role: "업무 자동화 시나리오 설계" },
+          { club: "otgam-hufs", term: "2026년 2학기", role: "플리마켓 홍보 콘텐츠 제작" }
+        ] },
+      { id: "sim-dahyeon", name: "심다현", email: "sim-dahyeon@example.com",
+        bio: "소비자 데이터 기반 캠페인 제안 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "mapi-hufs", term: "2026년 2학기", role: "소비자 데이터 기반 캠페인 제안" },
+          { club: "hufsavers", term: "2026년 2학기", role: "중대성 평가 사례 발표" }
+        ] },
+      { id: "jang-yubin", name: "장유빈", email: "jang-yubin@example.com",
+        bio: "문화 체험 행사 프로그램 안내 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "isf-hufs", term: "2026년 2학기", role: "문화 체험 행사 프로그램 안내" },
+          { club: "peace-butterfly", term: "2026년 2학기", role: "평화·인권 교육봉사 프로그램 준비" }
+        ] },
+      { id: "ko-yuna", name: "고유나", email: "ko-yuna@example.com",
+        bio: "뷰티 소비자 인터뷰 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "mapi-hufs", term: "2026년 2학기", role: "뷰티 소비자 인터뷰" },
+          { club: "cultureuniver", term: "2026년 2학기", role: "공연 홍보 문구 작성" }
+        ] },
+      { id: "chae-seojin", name: "채서진", email: "chae-seojin@example.com",
+        bio: "웹서비스 검색 기능 개발 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "gdg-hufs", term: "2026년 2학기", role: "웹서비스 검색 기능 개발" },
+          { club: "the-moda", term: "2026년 2학기", role: "의류 구매 여정 조사" }
+        ] },
+      { id: "ryu-jimin", name: "류지민", email: "ryu-jimin@example.com",
+        bio: "공연 포스터 레이아웃 제작 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "cultureuniver", term: "2026년 2학기", role: "공연 포스터 레이아웃 제작" },
+          { club: "gdg-hufs", term: "2026년 2학기", role: "모바일 인터페이스 구현" }
+        ] },
+      { id: "son-mingyu", name: "손민규", email: "son-mingyu@example.com",
+        bio: "브랜드 캠페인 기획안 제작 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "mapi-hufs", term: "2026년 2학기", role: "브랜드 캠페인 기획안 제작" },
+          { club: "cultureuniver", term: "2026년 2학기", role: "관객 설문 결과 분석" }
+        ] },
+      { id: "lee-haneul", name: "이하늘", email: "lee-haneul@example.com",
+        bio: "서비스 오류 확인 및 개선 활동에 참여했어요. 준비 과정과 팀에서 맡았던 일을 나눌 수 있어요.", records: [
+          { club: "gdg-hufs", term: "2026년 2학기", role: "서비스 오류 확인 및 개선" },
+          { club: "pnp-security-hufs", term: "2026년 2학기", role: "팀 프로젝트의 보안 점검 항목 정리" }
+        ] },
+      { id: "kang-dain", name: "강다인", email: "dain.kang@example.com",
+        graduationYear: 2026, occupation: "공공정책 연구원", employer: "시빅노트 연구원", started: "2026년 10월",
+        career: { jobs: ["기타"], sectors: ["공공/ESG"] },
+        bio: "남북관계 자료를 읽고 토론 주제를 정리한 경험을 나눌 수 있어요.", records: [
+        { club: "kprc-hufs", term: "2026년 2학기", role: "남북교류 사례 조사 및 스터디 발제" },
+        { club: "okoflow-hufs", term: "2026년 2학기", role: "청년고용 정책과 노동시장 토론 발제" }
+      ] },
+      { id: "yoo-seungjae", name: "유승재", email: "seungjae.yoo@example.com",
+        graduationYear: 2026, occupation: "국제관계 리서치 담당자", employer: "동북아 브리핑랩", started: "2026년 11월",
+        career: { jobs: ["기타"], sectors: ["국제"] },
+        bio: "외교·안보 세미나를 준비하면서 토론용 자료를 만들었어요.", records: [
+        { club: "kprc-hufs", term: "2026년 2학기", role: "한반도 안보 세미나 자료집 작성" },
+        { club: "okoflow-hufs", term: "2026년 2학기", role: "주간 시사경제 뉴스 브리핑" }
+      ] },
+      { id: "baek-haeun", name: "백하은", email: "haeun.baek@example.com",
+        graduationYear: 2026, occupation: "문화교류 사업 담당자", employer: "마루교류재단", started: "2026년 10월",
+        career: { jobs: ["기획/경영"], sectors: ["공공/ESG"] },
+        bio: "문화교류 활동과 답사 준비에 참여했어요.", records: [
+        { club: "kprc-hufs", term: "2026년 2학기", role: "남북 청년 문화교류 프로그램 기획 지원" },
+        { club: "peace-butterfly", term: "2026년 2학기", role: "역사·평화 현장 답사 준비와 참가자 안내" }
+      ] }
+    ];
+
+    const app = document.querySelector("#app");
+    const state = {
+      mode: "", query: "", jobs: new Set(), sectors: new Set(), days: new Set(),
+      type: "전체", recruiting: false, options: new Set(), durations: new Set()
+    };
+    const careerInterestsKey = "hufsclub.career-interests.v1";
+    try {
+      const preferences = JSON.parse(localStorage.getItem(careerInterestsKey));
+      for (const [key, categories] of [["jobs", jobCategories], ["sectors", industryCategories]]) {
+        if (Array.isArray(preferences?.[key])) {
+          state[key] = new Set(preferences[key].filter(value => categories.includes(value)));
+        }
+      }
+    } catch { /* Interests can still be used during the current visit. */ }
+    const initialListSize = 10;
+    const findClub = id => clubs.find(club => club.id === id);
+    const unique = values => [...new Set(values)];
+    const overlaps = (selected, values) =>
+      selected.size === 0 || values.some(value => selected.has(value));
+
+    function isRecruiting(club, now = Date.now()) {
+      if (club.recruitment?.rolling) return true;
+      if (!club.recruitingUntil) return club.recruiting;
+      return recruitmentStatus(club, now) === "모집 중";
+    }
+
+    function recruitmentStatus(club, now = Date.now()) {
+      if (club.recruitment?.rolling) return "상시 모집";
+      if (!club.recruitingUntil) return "모집 상태 미확인";
+      if (now < Date.parse(club.recruitingFrom)) return "모집 예정";
+      if (now < Date.parse(club.recruitingUntil)) return "모집 중";
+      return "모집 마감";
+    }
+
+    function matchesCareer({ jobs, sectors }) {
+      return overlaps(state.jobs, jobs) && overlaps(state.sectors, sectors);
+    }
+
+    function matchesPersonCareer(person) {
+      if (person.career) return matchesCareer(person.career);
+      return unique(person.records.map(record => record.club)).some(id => matchesCareer(findClub(id)));
+    }
+
+    function visiblePeople() {
+      if (state.mode !== "career" || (!state.jobs.size && !state.sectors.size)) return people;
+      return people.filter(matchesPersonCareer);
+    }
+
+    function visibleClubs() {
+      const query = state.query.trim().normalize("NFKC").toLowerCase();
+      const matches = clubs.filter(club => [club.name, club.searchAlias ?? "", profileValue(club, "activity", club.activity), ...club.jobs, ...club.sectors]
+        .some(value => value.normalize("NFKC").toLowerCase().includes(query)));
+      if (state.mode === "career") {
+        return matches.filter(matchesCareer);
+      }
+      if (state.mode === "schedule") {
+        return matches.filter(club =>
+          (!state.days.size || (club.alternativeDays ? overlaps(state.days, club.days) :
+            club.days.length > 0 && club.days.every(day => state.days.has(day)))) &&
+          (state.type === "전체" || state.type === clubType(club)) &&
+          (!state.recruiting || isRecruiting(club)) &&
+          overlaps(new Set(scheduleOptions.slice(0, 2).filter(option => state.options.has(option))), club.options) &&
+          scheduleOptions.slice(2).every(option => !state.options.has(option) || club.options.includes(option)) &&
+          (!state.durations.size || (Number.isFinite(club.semesters) &&
+            club.semesters >= Number(state.durations.values().next().value)))
+        );
+      }
+      return matches;
+    }
+
+    function choices(title, key, options) {
+      const buttons = options.map(([value, label]) => {
+        const active = state[key].has(value);
+        return `<button type="button" data-key="${key}" data-value="${value}"
+                  aria-pressed="${active}">${label}</button>`;
+      }).join("");
+      return `<fieldset><legend>${title}</legend><div class="row">${buttons}</div></fieldset>`;
+    }
+
+    function filterPanel() {
+      if (state.mode === "career") {
+        return choices("관심 직무 · 복수 선택", "jobs", jobCategories.map(job => [job, job])) +
+               choices("관심 산업 · 복수 선택", "sectors", industryCategories.map(industry => [industry, industry]));
+      }
+      if (state.mode === "schedule") {
+        return `<div class="schedule-panel filters">
+          <div class="row" role="group" aria-label="동아리 유형">
+            ${clubTypes.map(type => `<button type="button" data-type="${type}"
+              aria-pressed="${state.type === type}">${type}</button>`).join("")}
+            <label class="recruiting"><input type="checkbox" data-recruiting
+              ${state.recruiting ? "checked" : ""}>현재 모집 중</label>
+          </div>
+          <div class="row" role="group" aria-label="모집 및 활동 옵션">
+            ${scheduleOptions.map(option => `<button type="button" data-key="options" data-value="${option}"
+              aria-pressed="${state.options.has(option)}">${option}</button>`).join("")}
+          </div>
+          <fieldset><legend>최소 활동 기간</legend><div class="duration-options">
+            ${durationLabels.map((label, index) => {
+              const active = state.durations.has(String(index));
+              return `<button type="button" class="duration-option"
+                data-key="durations" data-value="${index}" aria-pressed="${active}">
+                ${label} 이상</button>`;
+            }).join("")}
+          </div></fieldset>
+          ${choices("참여 가능한 요일 · 복수 선택", "days", [..."월화수목금토일"].map(day => [day, day]))}
+        </div>`;
+      }
+      return "";
+    }
+
+    const clubLogos = {
+      "aiesec-hufs": "images/logo-aiesec.png",
+      "enactus-hufs-seoul": "images/logo-enactus.png",
+      "postrade-hufs": "images/logo-postrade.png",
+      "pirogramming-26": "images/logo-piro.png",
+      "mast-hufs": "images/logo-mast.png",
+      "gvif-hufs": "images/logo-gvif.png",
+      "howoe": "images/logo-howoe.jpg",
+      "unai-aspire-hufs": "images/logo-unai.jpg",
+      "sai": "images/poster-sai.jpg",
+      "tradix": "images/logo-tradix.jpg",
+      "gdg-hufs": "images/logo-gdg.png",
+      "hufs-alli": "images/logo-hufsalli.jpg",
+      "paz": "images/logo-paz.jpg",
+      "hufs-usia": "images/logo-usia.jpg",
+      "comma-magazine": "images/logo-comma.png",
+      "iri-hufs": "images/logo-iri.png",
+      "hds": "images/logo-hds.png",
+      "the-moda": "images/logo-themoda.png",
+      "mosaic-hufs": "images/logo-mosaic.png",
+      "otgam-hufs": "images/poster-otgam.png",
+      "isf-hufs": "images/logo-isf.png",
+      "kprc-hufs": "images/logo-kprc.png",
+      "pnp-security-hufs": "images/logo-pnp.png",
+      "hif-hufs": "images/logo-hif.png"
+    };
+
+    function clubImage(club) {
+      return profileValue(club, "image", clubLogos[club.id] ?? "");
+    }
+
+    function clubMark(club) {
+      const image = imageSource(clubImage(club));
+      if (image) return `<span class="club-mark${Object.values(clubLogos).includes(image) ? " club-logo" : ""}"><img src="${image}" alt=""></span>`;
+      const initials = club.name.match(/^[A-Z]+/)?.[0].slice(0, 3) ?? club.name.slice(0, 2);
+      return `<span class="club-mark" aria-hidden="true">${escapeHtml(initials)}</span>`;
+    }
+
+    function clubCard(club) {
+      const duration = club.duration ?? (club.semesters == null ? "" : `최소 ${club.semesters}학기`);
+      const days = club.days.length ? `${club.days.join("·")}요일` : "";
+      const details = state.mode === "career" ? club.jobs : [days, duration];
+      const info = [clubType(club), ...details].filter(Boolean).join(" · ");
+      const status = club.recruitment ? recruitmentStatus(club) : (isRecruiting(club) ? "모집 중" : "");
+      return `<a class="card" href="#club/${club.id}">${clubMark(club)}
+        <div><strong>${escapeHtml(club.name)}${club.demo ? " <small>시연용</small>" : ""}</strong>
+          <p>${escapeHtml(profileValue(club, "activity", club.activity))}</p>${info ? `<small>${escapeHtml(info)}</small>` : ""}</div>
+        ${status ? `<span class="status-chip${isRecruiting(club) ? " active" : ""}">${status}</span>` : ""}</a>`;
+    }
+
+    const profilePhotoIndex = new Map(`
+      kim-seoyun seo-heewon lim-jiyeon park-seonghun park-jongseong
+      kim-seonu lim-jaebeom choi-jiwon lee-jiyeon jeong-hyeonjin
+      han-yujin kang-minseo yoon-dohyun jung-haeun oh-junyoung
+      baek-soyeon moon-taehyun shin-yejin kwon-minjae cho-arin
+      nam-jisoo song-dongwook ryu-sumin jang-hyewon bae-jaehyun
+      no-yewon seo-dongmin han-gaeun oh-hyeonwoo im-sua
+      jang-junseo jeon-harin kim-daeun lee-geonwoo hong-seoha
+      min-jungho chae-yuna yang-hyejin ko-seungmin son-jiwoo
+      jeong-seoyeon woo-jimin choi-haerin yoon-seoa kang-taemin
+      moon-chaewon shin-doyun baek-yurim oh-jiho jang-nahyeon
+      song-jihwan nam-subin kwon-hyeonwoo seo-dayeon bae-junhyeok
+      jeong-yuna lim-taeyoung kim-yerin lee-doyun choi-nayun
+      hong-jaemin han-sohee jo-yejin yoo-geonhee jeon-seoyun
+      min-jihoo cha-eunseo yang-hajun shin-yujeong kang-jihan
+      sim-dahyeon jang-yubin ko-yuna chae-seojin ryu-jimin
+      son-mingyu lee-haneul kang-dain yoo-seungjae baek-haeun
+    `.trim().split(/\s+/).map((id, index) => [id, index]));
+
+    function profileAvatar(person) {
+      const index = profilePhotoIndex.get(person.id);
+      if (index === undefined) {
+        return `<span class="discovery-avatar" aria-hidden="true">${escapeHtml(person.name.slice(0, 1))}</span>`;
+      }
+      const sheet = Math.floor(index / 20) + 1;
+      const column = index % 5;
+      const row = Math.floor(index / 5) % 4;
+      return `<span class="discovery-avatar has-photo" aria-hidden="true"
+        style="--portrait-sheet: url('images/alumni-headshots-${sheet}.png'); --portrait-position: ${column * 25}% ${row * 100 / 3}%"></span>`;
+    }
+
+    function personCard(person, clubId) {
+      const record = clubId && person.records.find(item => item.club === clubId);
+      return `<a class="card" href="#person/${person.id}">
+        <div class="row">${profileAvatar(person)}<strong>${person.name}</strong></div>
+        ${person.occupation ? `<p>${person.occupation}${record ? ` · ${person.employer}` : ""}</p>` : ""}
+        ${record ? `<p>${findClub(record.club).name} · ${record.role}</p>` : ""}</a>`;
+    }
+
+    function home() {
+      app.innerHTML = `<h1>어떤 동아리를 찾아볼까요?</h1>
+        <section class="controls" aria-label="동아리 찾기">
+          <label class="club-search">동아리 검색<input type="search" data-club-search value="${escapeHtml(state.query)}" placeholder="동아리 이름, 활동, 관심 분야"></label>
+          <div class="search-modes">
+            <button type="button" data-mode="career"
+              aria-pressed="${state.mode === "career"}">직무·산업으로 찾기</button>
+            <button type="button" data-mode="schedule"
+              aria-pressed="${state.mode === "schedule"}">활동 조건으로 찾기</button>
+          </div>${state.mode === "career" ? `<div class="filters">${filterPanel()}</div>` : filterPanel()}
+          ${state.mode ? '<div class="schedule-help"><button type="button" class="schedule-reset" data-reset>필터 초기화</button></div>' : ""}
+        </section>
+        <div class="layout">
+          <section data-results aria-label="동아리 검색 결과"></section>
+          <section class="people" data-people aria-label="선배 목록"></section>
+        </div>`;
+      updateResults();
+      updatePeople();
+    }
+
+    function listMore(list) {
+      const label = list === "clubs" ? "동아리 목록" : "선배 목록";
+      return `<a class="tag list-toggle" href="#applicant/${list}" aria-label="${label} 더보기">더보기</a>`;
+    }
+
+    function listNavigation(list, label, count) {
+      if (count < 2) return "";
+      return `<div class="list-navigation" role="group" aria-label="${label} 가로 탐색">
+        <button type="button" data-scroll-list="${list}" data-direction="-1" aria-controls="${list}-preview">← 이전</button>
+        <button type="button" data-scroll-list="${list}" data-direction="1" aria-controls="${list}-preview">다음 →</button>
+      </div>`;
+    }
+
+    function updateResults(full = false) {
+      const results = visibleClubs();
+      const shown = full ? results : results.slice(0, initialListSize);
+      const layout = shown.length ? (full ? " card-grid" : " horizontal-list") : "";
+      app.querySelector("[data-results]").innerHTML = `<h2>동아리 목록 <small role="status">${results.length}곳</small></h2>
+        ${full ? "" : listNavigation("clubs", "동아리 목록", shown.length)}
+        <div class="results-list${layout}" id="clubs-preview">${shown.map(clubCard).join("") || '<p class="empty">조건에 맞는 동아리가 없습니다. 검색어나 필터를 바꿔 보세요.</p>'}</div>
+        ${full ? "" : listMore("clubs")}`;
+    }
+
+    function updatePeople(full = false) {
+      const results = visiblePeople();
+      const shown = full ? results : results.slice(0, initialListSize);
+      const cards = shown.map(person => discoveryRow("person", person)).join("");
+      app.querySelector("[data-people]").innerHTML = `<h2>선배 목록 <small role="status">${results.length}명</small> <small>가상 프로필</small></h2>
+        ${full ? "" : listNavigation("people", "선배 목록", shown.length)}
+        <div class="${full ? "detail discovery-list" : "horizontal-list"}" id="people-preview">
+          ${cards || '<p class="empty">선택한 직무·산업과 연결된 선배가 없습니다.</p>'}</div>
+        ${full ? "" : listMore("people")}`;
+    }
+
+    function fullApplicantList(list) {
+      const clubsOnly = list === "clubs";
+      app.innerHTML = `<a class="back" href="#applicant">← 지원자 탐색</a>
+        ${clubsOnly ? '<section data-results aria-label="동아리 목록"></section>' : '<section class="people" data-people aria-label="선배 목록"></section>'}`;
+      if (clubsOnly) updateResults(true);
+      else updatePeople(true);
+    }
+
+    function recruitmentPanel(club) {
+      if (!club.recruitment) return `<section class="detail"><p>모집 정보 미등록</p></section>`;
+      const status = recruitmentStatus(club);
+      const history = status === "모집 마감" ? [club] : [];
+      for (const recruitment of club.archivedRecruitments ?? []) {
+        history.push({ ...club, recruitment: { ...club.recruitment, ...recruitment } });
+      }
+      const current = status === "모집 마감" ? "" : recruitmentDetail(club, status);
+      if (!history.length) return current;
+      return `${current}<section class="detail"><h2>모집 공고 이력</h2>
+        ${history.map(entry => `<details><summary><b>${entry.recruitment.cohort}</b> · 모집 마감 · ${entry.recruitment.deadline}</summary>
+          ${recruitmentDetail(entry, "모집 마감")}
+        </details>`).join("")}</section>`;
+    }
+
+    function recruitmentDetail(club, status) {
+      const { cohort, deadline, applyUrl, applicationEmail, schedule, activities, eligibility, openings,
+        location, audience, prerequisites, contact, applicationNote, applicationLinks, activityNote, dateNote, faq, inquiryEmail, inquiryChat, inquiryPhone } = club.recruitment;
+      const entries = items => items.map(([label, value]) =>
+        `<li><b>${label}</b> · ${value}</li>`).join("");
+      const acceptingApplications = status === "모집 중" || status === "상시 모집";
+      return `<section class="detail" aria-label="${cohort} 모집 공고">
+        <h2>${cohort} 모집 공고</h2>
+        <p><strong>${status}</strong></p>
+        ${status === "상시 모집" ? "" : `<p>${deadline ? `지원 마감 ${deadline} (한국시간)` : "공고에 지원 마감일이 안내되지 않았습니다."}</p>`}
+        <p>${openings ? ` ${openings} 모집 · ` : ""}${eligibility}</p>
+        ${schedule.length ? `<ul>${entries(schedule)}</ul>` : ""}
+        ${acceptingApplications && applyUrl ? `<p><a class="tag primary-action" href="${applyUrl}" target="_blank" rel="noopener noreferrer">지원하기</a></p>` : ""}
+        ${status === "모집 상태 미확인" && applyUrl ? `<p><a class="tag" href="${applyUrl}" target="_blank" rel="noopener noreferrer">공고에 안내된 신청 양식</a></p>` : ""}
+        ${applicationNote ? `<p>${applicationNote}</p>` : ""}
+        ${applicationLinks ? `<h3>${acceptingApplications ? "팀별 지원 양식" : "공고에 안내된 팀별 지원 양식"}</h3>
+          <ul>${applicationLinks.map(([team, url]) => `<li><a href="${url}" target="_blank" rel="noopener noreferrer">${team}</a></li>`).join("")}</ul>` : ""}
+        ${dateNote ? `<p>${dateNote}</p>` : ""}
+        ${faq ? `<h3>자주 묻는 질문</h3><ul>${entries(faq)}</ul>` : ""}
+        ${inquiryEmail || inquiryChat || inquiryPhone ? `<p>공식 문의 · ${[
+          inquiryEmail && `<a href="mailto:${inquiryEmail}">${inquiryEmail}</a>`,
+          inquiryChat && `<a href="${inquiryChat}" target="_blank" rel="noopener noreferrer">모집 문의 오픈채팅</a>`,
+          inquiryPhone && `공식 모집 채널 참고`
+        ].filter(Boolean).join(" · ")}</p>` : ""}
+        ${applicationEmail ? `<p><b>접수 이메일</b> · ${acceptingApplications ? `<a href="mailto:${applicationEmail}">${applicationEmail}</a>` : applicationEmail}</p>` : ""}
+        ${activities ? `<h3>공고에 실린 활동 일정</h3>
+        ${location ? `<p>활동 장소 · ${location} / 활동 기간 · ${club.duration}</p>` : ""}
+        ${activityNote ? `<p>${activityNote}</p>` : ""}
+        <ul>${entries(activities)}</ul>` : ""}
+        ${audience.length ? `<h3>이런 분을 모집합니다</h3>
+        <ul>${audience.map(item => `<li>${item}</li>`).join("")}</ul>` : ""}
+        ${prerequisites ? `<h3>지원 전 확인</h3>
+        <ul>${entries(prerequisites)}</ul>
+        <p>워크숍, 해커톤, 2차 아이디어 발표 및 MT, 최종 발표는 대면 필수 일정입니다.</p>` : ""}
+        ${contact ? `<p>문의 · <a href="mailto:${contact.email}">${contact.email}</a> · 카카오톡 채널 ${contact.kakao} ·
+          <a href="https://www.instagram.com/${contact.instagram}/" target="_blank" rel="noopener noreferrer">@${contact.instagram}</a></p>` : ""}
+        </section>`;
+    }
+
+    const favoritesKey = "hufsclub.favorites.v1";
+    const favorites = { club: [], person: [], decemberScheduleSeeded: false };
+    let storageWarning = false;
+    try {
+      const stored = JSON.parse(localStorage.getItem(favoritesKey));
+      for (const kind of ["club", "person"]) {
+        if (Array.isArray(stored?.[kind])) favorites[kind] = [...new Set(stored[kind])];
+      }
+      favorites.decemberScheduleSeeded = stored?.decemberScheduleSeeded === true;
+    } catch { /* The page can still run if storage is unavailable. */ }
+    if (!favorites.decemberScheduleSeeded) {
+      const scheduleClubs = ["demo-brand-lab", "demo-data-studio", "postrade-hufs"];
+      const previousDemoClubs = new Set(clubs.filter(club => club.demo).map(club => club.id));
+      favorites.club = unique([...favorites.club.filter(id => !previousDemoClubs.has(id)), ...scheduleClubs]);
+      favorites.decemberScheduleSeeded = true;
+      try { localStorage.setItem(favoritesKey, JSON.stringify(favorites)); }
+      catch { storageWarning = true; }
+    }
+    const koreaDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul",
+      year: "numeric", month: "2-digit", day: "2-digit" });
+    function dateKey(time) {
+      const parts = Object.fromEntries(koreaDate.formatToParts(time).map(part => [part.type, part.value]));
+      return ` ${parts.year}-${parts.month}-${parts.day}`.trim();
+    }
+    let calendarMonth;
+
+    function saveButton(kind, item, iconOnly = false) {
+      const selected = favorites[kind].includes(item.id);
+      const content = iconOnly ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>' : (selected ? "저장됨" : "관심 저장");
+      return `<button class="save-button${iconOnly ? " bookmark-button" : ""}" type="button" data-favorite="${kind}" data-id="${item.id}"
+        aria-label="${escapeHtml(item.name)} 관심 저장" aria-pressed="${selected}">${content}</button>`;
+    }
+
+    function savedList(kind, items, empty) {
+      return items.length ? `<ul class="saved-list">${items.map(item => `<li class="save-row">
+        <a href="#${kind}/${item.id}">${escapeHtml(item.name)}${item.demo ? " <small>시연용</small>" : ""}</a>${saveButton(kind, item)}</li>`).join("")}</ul>` : `<p>${empty}</p>`;
+    }
+
+    function discoveryRow(kind, item) {
+      const isPerson = kind === "person";
+      const image = isPerson
+        ? profileAvatar(item)
+        : clubMark(item);
+      const subtitle = isPerson ? item.occupation : item.activity;
+      return `<div class="discovery-row">
+        <a href="#${kind}/${item.id}">${image}<span><strong>${escapeHtml(item.name)}${item.demo ? " · 시연용" : ""}</strong>
+          ${subtitle ? `<small>${escapeHtml(subtitle)}</small>` : ""}</span></a>
+        ${saveButton(kind, item, true)}
+      </div>`;
+    }
+
+    function recommendationGroup(kind, full = false) {
+      const isPerson = kind === "person";
+      const title = isPerson ? "추천 선배" : "추천 동아리";
+      const items = !state.jobs.size && !state.sectors.size ? []
+        : isPerson ? people.filter(matchesPersonCareer)
+        : clubs.filter(club => club.overview && matchesCareer(club));
+      const shown = full ? items : items.slice(0, 3);
+      return `<section class="recommendation-group"><h3>${title} <small>${items.length}${isPerson ? "명" : "곳"}</small></h3>
+        <div class="discovery-list">${shown.map(item => discoveryRow(kind, item)).join("") ||
+          '<p class="muted">선택한 관심사와 일치하는 추천이 없습니다.</p>'}</div>
+        ${!full && items.length > shown.length ? `<a class="recommendation-more" href="#my/${isPerson ? "people" : "clubs"}" aria-label="${title} 더보기">더보기 →</a>` : ""}
+      </section>`;
+    }
+
+    function applicationCalendar(savedClubs) {
+      const today = dateKey(Date.now());
+      const month = calendarMonth ?? today.slice(0, 7);
+      const [year, monthNumber] = month.split("-").map(Number);
+      const firstDay = new Date(Date.UTC(year, monthNumber - 1, 1)).getUTCDay();
+      const dayCount = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+      const firstDate = `${month}-01`;
+      const lastDate = `${month}-${dayCount}`;
+      const ranges = savedClubs.flatMap(club => {
+        if (!club.recruitment) return [];
+        const startTime = Date.parse(club.recruitingFrom);
+        const endTime = Date.parse(club.recruitingUntil) - 1;
+        const start = Number.isFinite(startTime) ? dateKey(startTime) : "";
+        const end = Number.isFinite(endTime) ? dateKey(endTime) : "";
+        const from = start || end;
+        const to = end || start;
+        if (!from || to < firstDate || from > lastDate || from > to) return [];
+        const dates = start && end ? `${start}~${end}` : `${from} ${start ? "접수 시작" : "마감"}`;
+        return [{
+          club, dates, pointLabel: start && end ? "" : start ? " · 접수 시작" : " · 마감",
+          startDay: from < firstDate ? 1 : Number(from.slice(-2)),
+          endDay: to > lastDate ? dayCount : Number(to.slice(-2)),
+          hue: Math.round(clubs.indexOf(club) * 137.508) % 360
+        }];
+      });
+      const weeks = Array.from({ length: Math.ceil((firstDay + dayCount) / 7) }, (_, week) => {
+        const gridStart = week * 7 - firstDay + 1;
+        const dates = Array.from({ length: 7 }, (_, column) => {
+          const day = gridStart + column;
+          if (day < 1 || day > dayCount) return '<span aria-hidden="true"></span>';
+          const date = `${month}-${String(day).padStart(2, "0")}`;
+          return `<div class="calendar-day"${date === today ? ' aria-current="date"' : ""}>
+            <time datetime="${date}" aria-label="${monthNumber}월 ${day}일">${day}</time></div>`;
+        }).join("");
+        const bars = ranges.map(({ club, dates, pointLabel, startDay, endDay, hue }) => {
+          const first = Math.max(startDay, gridStart);
+          const last = Math.min(endDay, gridStart + 6);
+          if (first > last) return "";
+          const title = escapeHtml(`${club.name} · ${dates}`);
+          return `<a class="calendar-event" href="#club/${club.id}/recruitment"
+            style="grid-column: ${first - gridStart + 1} / ${last - gridStart + 2}; --event-hue: ${hue}"
+            title="${title}" aria-label="${title}">${escapeHtml(club.name)}${pointLabel}</a>`;
+        }).join("");
+        return `<div class="calendar-week">${dates}${bars}</div>`;
+      }).join("");
+      return `<section class="detail calendar"><h2>관심 동아리 지원 일정</h2>
+        <div class="calendar-nav">
+          <button type="button" data-month="-1" aria-label="이전 달">‹</button>
+          <strong aria-live="polite">${year}년 ${monthNumber}월</strong>
+          <button type="button" data-month="1" aria-label="다음 달">›</button>
+        </div>
+        <div class="calendar-scroll"><div class="calendar-grid">
+          ${[..."일월화수목금토"].map(day => `<span class="calendar-weekday">${day}</span>`).join("")}
+          ${weeks}
+        </div></div>${ranges.length ? "" : "<p>이번 달에 표시할 지원 일정이 없습니다.</p>"}</section>`;
+    }
+
+    function myPage() {
+      const savedClubs = clubs.filter(club => favorites.club.includes(club.id));
+      const savedPeople = people.filter(person => favorites.person.includes(person.id));
+      const interests = [...state.jobs, ...state.sectors];
+      return `<div class="my-page club-panel"><h1>마이페이지</h1>
+        ${storageWarning ? "<p role=status>이 브라우저에서 관심 목록을 영구 저장할 수 없습니다.</p>" : ""}
+        <section class="detail"><div class="row"><h2>맞춤 추천</h2><a class="tag" href="#applicant/interests">관심 직무·산업 설정</a></div>
+          ${interests.length ? `<p class="muted">${interests.map(escapeHtml).join(" · ")}</p>
+            ${recommendationGroup("club")}${recommendationGroup("person")}`
+            : '<p>관심 직무나 산업을 선택하면 동아리와 선배를 추천해 드려요.</p>'}</section>
+        <section class="detail"><h2>관심 동아리</h2>
+          ${savedList("club", savedClubs, "저장한 동아리가 없습니다.")}</section>
+        ${applicationCalendar(savedClubs)}
+        <section class="detail"><h2>관심 선배</h2>
+          ${savedList("person", savedPeople, "저장한 선배가 없습니다.")}</section></div>`;
+    }
+
+    function clubDetail(club, tab) {
+      const href = "#club/" + club.id;
+      const recruitment = tab === "recruitment";
+      const activity = tab === "activity";
+      const history = tab === "history";
+      const panel = recruitment ? recruitmentPanel(club)
+        : activity ? clubActivity(club)
+        : history ? clubHistory(club)
+        : clubOverview(club);
+      return `<div class="club-page">
+        <a class="back" href="#applicant">← 동아리 탐색</a>
+        <section class="detail club-profile">
+          <div class="club-identity">${clubMark(club)}<div>
+            <h1>${escapeHtml(club.name)}${club.demo ? " <small>시연용</small>" : ""}</h1><p>${escapeHtml(profileValue(club, "activity", club.activity))}</p>
+            <small class="club-keywords">${[...club.jobs, ...club.sectors].map(tag => `<span>${tag}</span>`).join("")}</small>
+          </div>${saveButton("club", club, true)}</div>
+        </section>
+        <nav class="club-nav" aria-label="동아리 상세 메뉴">
+          <a href="${href}"${recruitment || activity || history ? "" : ' aria-current="page"'}>상세정보</a>
+          <a href="${href}/recruitment"${recruitment ? ' aria-current="page"' : ""}>모집공고</a>
+          <a href="${href}/activity"${activity ? ' aria-current="page"' : ""}>활동 게시물</a>
+          <a href="${href}/history"${history ? ' aria-current="page"' : ""}>선배 히스토리</a>
+        </nav>
+        <div class="club-panel">${panel}</div>
+      </div>`;
+    }
+
+    function clubOverview(club) {
+      const duration = club.duration ?? (club.semesters == null ? "정보 미등록" : `최소 ${club.semesters}학기`);
+      const days = club.days.length === 0 ? (club.dayNote ?? "모집 후 조율") : club.alternativeDays ? club.days.map(day => day + "요일").join(" / ") : club.days.join("·") + "요일";
+      const facts = [["분류", clubType(club)], ["정기 활동", days], ["활동 기간", duration]];
+      return `<section class="detail">
+        <dl class="club-facts">${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>
+        <h2>동아리 소개</h2>
+        <p class="profile-text">${escapeHtml(profileValue(club, "overview", club.overview ?? club.activity))}</p>
+        ${profileValue(club, "meeting", club.meeting) ? `<p class="profile-text"><b>정기 모임</b> · ${escapeHtml(profileValue(club, "meeting", club.meeting))}</p>` : ""}
+        ${profileValue(club, "status") ? `<h3>최근 운영 상황</h3><p class="profile-text">${escapeHtml(profileValue(club, "status"))}</p>` : ""}
+        <p><b>회비</b> · ${club.fee ?? "정보 미등록"}</p>
+        <p><b>동방</b> · ${club.room ?? (club.options.includes("동방보유") ? "보유" : "정보 미등록")}</p>
+          ${club.website ? `<p><a class="tag" href="${club.website}" target="_blank" rel="noopener noreferrer">공식 홈페이지</a></p>` : ""}
+          ${club.resource ? `<p><a class="tag" href="${club.resource[1]}" target="_blank" rel="noopener noreferrer">${club.resource[0]}</a></p>` : ""}
+          ${club.instagram ? `<p><a class="tag" href="https://www.instagram.com/${club.instagram}/" target="_blank" rel="noopener noreferrer">공식 인스타그램 · @${club.instagram}</a></p>` : ""}
+        </section>${activityPosts(club, false)}${clubHistory(club)}`;
+    }
+
+    function clubHistory(club) {
+      const members = people.filter(person => person.records.some(record => record.club === club.id));
+      return `<section><h2>이 동아리에서 활동한 선배${members.length ? " <small>가상 프로필</small>" : ""}</h2>
+        ${members.map(person => personCard(person, club.id)).join("") ||
+          "<p>등록된 선배 히스토리가 없습니다.</p>"}</section>`;
+    }
+
+    const exampleActivityPosts = new Map([
+      ["pirogramming-26", "팀 프로젝트 시작 전 정리할 것", "서비스를 사용할 사람과 해결할 문제를 먼저 한 문장으로 적어 봅니다. 팀에서 필수 화면을 정한 뒤, 첫 주 안에 만들 수 있는 기능부터 작업을 나눕니다.", "2026-11-03T19:00:00+09:00"],
+      ["enactus-hufs-seoul", "지역 상점 인터뷰에서 확인할 질문", "손님이 언제 방문하고 무엇을 고르기 어려워하는지 질문을 준비합니다. 인터뷰 답변을 바탕으로 상점 운영에 적용할 작은 실험을 설계합니다.", "2026-11-04T19:00:00+09:00"],
+      ["aiesec-hufs", "교류 행사 참가자 안내 준비", "참가자가 행사 장소와 준비물을 한눈에 볼 수 있도록 안내문을 만듭니다. 팀별로 자주 들어오는 질문을 모으고, 한국어와 영어 안내의 내용이 같은지 검토합니다.", "2026-11-05T19:00:00+09:00"],
+      ["howoe", "뉴스 한 건을 여러 매체로 읽기", "같은 이슈를 다룬 기사 세 편의 제목과 인용 출처를 비교합니다. 어떤 맥락이 생략됐는지 표시하고, 독자에게 필요한 질문을 토론에서 공유합니다.", "2026-11-06T19:00:00+09:00"],
+      ["unai-aspire-hufs", "SDGs 정책 협상 연습", "지속가능발전목표 한 가지를 고른 뒤 정부·기업·시민단체의 입장에서 정책 대안을 작성합니다. 협상 후에는 각자 합의에 이른 이유를 짧은 공동 문서에 남깁니다.", "2026-11-07T19:00:00+09:00"],
+      ["fis-hufs", "손해보험사 비교 스터디", "보험사 두 곳의 공시 자료를 읽고 손해율과 사업비율을 비교합니다. 수치가 달라진 이유를 보장 상품 구성과 비용 구조에서 찾아봅니다.", "2026-11-08T19:00:00+09:00"],
+      ["postrade-hufs", "기업분석 리포트의 첫 가설", "기업의 매출을 사업 부문별로 나누고, 성장에 영향을 주는 요인을 정리합니다. 팀 발표에서는 추정에 사용한 근거와 가설이 틀릴 수 있는 조건도 함께 설명합니다.", "2026-11-09T19:00:00+09:00"],
+      ["gvif-hufs", "금리 변화와 자산 가격 토론", "금리 변화가 주식과 채권 가격에 어떻게 반영될지 팀별로 가설을 세웁니다. 발표 뒤에는 가설을 뒷받침하는 데이터와 추가로 확인할 자료를 나눠 정리합니다.", "2026-11-10T19:00:00+09:00"],
+      ["mast-hufs", "시장 진입 전략 발표 준비", "새 서비스가 진입할 시장에서 예상 고객과 경쟁 서비스를 비교합니다. 같은 자료를 보고도 팀별로 다른 전략을 제안한 이유를 발표 뒤에 토론합니다.", "2026-11-11T19:00:00+09:00"],
+      ["sai", "생성형 AI와 노동권 세미나", "생성형 AI가 업무 배분과 성과 평가에 쓰이는 사례를 읽습니다. 편의성과 책임 소재를 함께 논의하고, 도입 전에 확인할 질문을 정리합니다.", "2026-11-12T19:00:00+09:00"],
+      ["tradix", "자동차 공급망 분석 중간 발표", "자동차 부품 조달 경로를 지도에 표시하고 관세나 공급 지연이 생겼을 때 영향을 받는 구간을 설명합니다. 발표 후 다른 팀의 피드백을 반영해 가정을 수정합니다.", "2026-11-13T19:00:00+09:00"],
+      ["gdg-hufs", "개발 스터디에서 배운 내용 공유하기", "최근에 해결한 개발 문제를 하나 골라 배경, 시도한 방법, 배운 점으로 나눠 발표합니다. 듣는 멤버가 따라 해볼 수 있는 작은 예시도 함께 준비합니다.", "2026-11-14T19:00:00+09:00"],
+      ["hufs-alli", "학내 인터뷰부터 기사 초안까지", "취재 질문을 준비하고 인터뷰에서 나온 사실과 의견을 구분합니다. 초안을 쓴 뒤에는 표현이 정확한지 편집팀과 함께 검토합니다.", "2026-11-15T19:00:00+09:00"],
+      ["comma-magazine", "겨울호 기획 회의", "겨울호의 주제를 잡고 에디터·디자인·마케팅·포토팀이 필요한 자료를 정리합니다. 기사, 화보, 홍보 콘텐츠의 발행 순서도 함께 맞춥니다.", "2026-11-16T19:00:00+09:00"],
+      ["dubclub", "공동 번역 대본과 더빙 리딩", "짧은 영상의 대본을 나눠 번역한 뒤 말의 길이와 장면 분위기에 맞추어 표현을 손봅니다. 함께 읽어 보며 녹음에 쓸 최종 대본을 정리합니다.", "2026-11-17T19:00:00+09:00"],
+      ["the-moda", "가상 패션 브랜드 기획 스터디", "각 팀이 겨냥할 고객과 시즌 콘셉트를 정하고, 대표 제품과 스타일링 조합을 제안합니다. 서로의 제안에서 브랜드 메시지가 잘 드러나는 부분을 찾아 피드백합니다.", "2026-11-18T19:00:00+09:00"],
+      ["mapi-hufs", "뷰티 브랜드 경쟁 PT 준비", "소비자 리뷰를 읽고 제품 선택에 영향을 주는 표현을 분류합니다. 타깃을 정한 뒤 캠페인 메시지와 채널을 제안하고, 팀별 근거를 비교합니다.", "2026-11-19T19:00:00+09:00"],
+      ["hufsavers", "기업 ESG 공시 비교 프로젝트", "같은 산업의 두 기업이 공개한 지속가능성 지표를 비교합니다. 공개 범위와 산정 기준이 다른 부분을 표시하고, 투자자나 소비자에게 추가로 필요한 정보를 제안합니다.", "2026-11-20T19:00:00+09:00"],
+      ["isf-hufs", "유학생과 함께하는 한국어 튜터링", "일상생활에서 자주 쓰는 표현을 골라 상황별 대화를 연습합니다. 수업 뒤에는 어렵게 느낀 표현을 정리하고 다음 만남에서 복습할 활동을 준비합니다.", "2026-11-21T19:00:00+09:00"],
+      ["hif-hufs", "금융 데이터 스터디 발표 준비", "금리와 채권 지표를 시각화하고 어떤 기간을 기준으로 잡았는지 발표 자료에 남깁니다. 결과를 해석할 때는 수치와 가정을 구분해 설명합니다.", "2026-11-22T19:00:00+09:00"]
+    ].map(([clubId, title, body, date]) => [clubId, {
+      id: `example-activity-${clubId}`, title, body, date, example: true
+    }]));
+
+    const examplePostTopics = [
+      ["pirogramming-26", "사용자 요구 조사", "팀 서비스 화면 설계", "코드 리뷰", "모바일 화면 점검", "프로젝트 데모"],
+      ["enactus-hufs-seoul", "지역 상점 고객 인터뷰", "지역 문제 조사", "사업 아이디어 검토", "서비스 이용자 피드백", "프로젝트 성과 발표"],
+      ["aiesec-hufs", "문화 교류 참가자 모집", "해외 지부와 일정 조율", "참가자 오리엔테이션", "교류 행사 현장 운영", "참가자 만족도 조사"],
+      ["howoe", "뉴스 제목 비교", "인터뷰 질문지 작성", "기사 출처 확인", "플랫폼 추천 기사 분석", "미디어 비평 합평"],
+      ["unai-aspire-hufs", "SDGs 사례 조사", "국제이슈 브리핑", "다자 협상 시뮬레이션", "캠퍼스 자원순환 조사", "합의문 작성"],
+      ["fis-hufs", "보험사 재무지표 비교", "보험 상품 비교", "보험산업 뉴스 스터디", "위험관리 사례 분석", "현직자 특강 정리"],
+      ["postrade-hufs", "산업 자료 수집", "사업부별 매출 추정", "동종 기업 가치 비교", "투자 리포트 초안 검토", "기업분석 최종 발표"],
+      ["gvif-hufs", "거시경제 지표 점검", "금리와 채권 스터디", "산업별 투자 가설", "기업 밸류에이션 비교", "포트폴리오 운용 보고"],
+      ["mast-hufs", "시장 진입 사례 연구", "고객군 구분", "경쟁 서비스 비교", "산학 프로젝트 제안서", "전략 발표 준비"],
+      ["sai", "생성형 AI와 노동권", "AI 서비스의 개인정보", "알고리즘 공정성", "AI 콘텐츠 출처 표시", "AI와 사회 프로젝트 발표"],
+      ["tradix", "이차전지 공급망", "철강 무역구제 사례", "반도체 통상 정책", "자동차 관세 구조", "제조업 산업분석 발표"],
+      ["gdg-hufs", "온라인 기술 세션", "웹 스터디 코드 리뷰", "캠퍼스 알고리즘 행사", "방학 팀 프로젝트", "연합 개발자 세션"],
+      ["hufs-alli", "학내 이슈 기획 취재", "인터뷰 질문 검토", "현장 사진 선정", "기사 초안 교열", "뉴스레터 발행 준비"],
+      ["comma-magazine", "겨울호 주제 선정", "브랜드 사례 기사", "잡지 내지 디자인", "화보 촬영 콘셉트", "발간 홍보 콘텐츠"],
+      ["dubclub", "더빙 작품 선정", "공동 대본 번역", "영상 속 대사 리딩", "녹음 파일 검토", "자막과 영상 싱크 점검"],
+      ["the-moda", "시즌 패션위크 사례", "가상 브랜드 콘셉트", "업사이클링 아이디어", "패션 매거진 기획", "스타일링 인터뷰 촬영"],
+      ["mapi-hufs", "뷰티 브랜드 경쟁 PT", "소비자 리뷰 분석", "광고 채널별 사례 비교", "산학협력 기획안", "마케팅 카드뉴스 제작"],
+      ["hufsavers", "ESG 공시 기준 비교", "중대성 평가 사례", "기업 지속가능성 리서치", "교내 캠페인 아이디어", "연합 아이디어톤 준비"],
+      ["isf-hufs", "일상 한국어 대화", "튜터링 활동 자료", "문화 체험 행사", "말하기 대회 운영", "유학생 참가자 피드백"],
+      ["hif-hufs", "채권 지표 시각화", "기업 매출 전망", "거시경제 투자전략", "금융 신문 스터디", "금융 데이터와 AI"]
+    ];
+    const examplePostFormats = [
+      ["준비", topic => `‘${topic}’ 활동에 앞서 팀별로 다룰 범위와 참고할 자료를 정리합니다. 첫 모임에서 나눌 질문을 하나씩 준비하고, 남은 조사와 제작 작업은 역할을 나눠 진행합니다.`],
+      ["중간 공유", topic => `‘${topic}’의 초안이나 조사 결과를 팀원들과 공유합니다. 근거가 더 필요한 부분과 발표에서 설명이 어려운 부분을 찾아, 다음 모임 전까지 수정할 항목을 정합니다.`],
+      ["발표 및 회고", topic => `‘${topic}’ 활동에서 만든 결과물을 발표합니다. 잘 전달된 부분과 보완할 부분을 나눠 기록하고, 다음 활동에도 적용할 수 있는 방법을 함께 정리합니다.`]
+    ];
+    const exampleActivityImages = {
+      "images/activity-images/awards.png": "상장을 들고 있는 참가자들",
+      "images/activity-images/lecture.png": "강의실에서 발표를 듣는 참가자들",
+      "images/activity-images/group.png": "실내에 모여 찍은 단체 사진",
+      "images/activity-images/charts.png": "여러 막대그래프가 들어간 분석 자료",
+      "images/activity-images/workshop.png": "강의실에서 팀별로 활동하는 참가자들",
+      "images/activity-images/enactus-conference.png": "인액터스 트레이닝 콘퍼런스 무대",
+      "images/activity-images/classroom-group.png": "강의실에서 찍은 단체 사진",
+      "images/activity-images/team-presentation.png": "프로젝터 앞에서 발표하는 팀과 참가자들",
+      "images/activity-images/enactus-team.png": "인액터스 발표 화면 앞에서 찍은 팀 사진"
+    };
+    const photoSlots = [0, 3, 6, 9, 15];
+    const examplePostSeries = new Map(examplePostTopics.map(([clubId, ...topics], clubIndex) => {
+      const extra = topics.flatMap((topic, topicIndex) => examplePostFormats.map(([label, body], formatIndex) => {
+        const dayOffset = topicIndex * 5 + formatIndex + clubIndex % 4;
+        return {
+          id: `example-activity-${clubId}-${topicIndex + 1}-${formatIndex + 1}`,
+          title: `${topic} · ${label}`, body: body(topic),
+          date: new Date(Date.UTC(2026, 9, 1 + dayOffset, 10)).toISOString(),
+          example: true
+        };
+      }));
+      const examples = [exampleActivityPosts.get(clubId), ...extra];
+      const finance = ["fis-hufs", "postrade-hufs", "gvif-hufs", "hif-hufs"].includes(clubId);
+      const photos = clubId === "enactus-hufs-seoul"
+        ? ["enactus-conference", "workshop", "team-presentation", "classroom-group", "enactus-team"]
+        : finance ? ["charts", "lecture", "charts", "team-presentation", clubId === "hif-hufs" ? "awards" : "workshop"]
+        : ["team-presentation", "workshop", "lecture", "classroom-group", "group"];
+      photoSlots.forEach((slot, index) => {
+        const photoIndex = finance || clubId === "enactus-hufs-seoul" ? index : (index + clubIndex) % photos.length;
+        examples[slot] = { ...examples[slot], image: `images/activity-images/${photos[photoIndex]}.png` };
+      });
+      return [clubId, examples];
+    }));
+
+    function postsFor(club) {
+      const saved = clubProfiles[club.id]?.posts ?? [];
+      const examples = examplePostSeries.get(club.id);
+      if (!examples) return saved;
+      const savedIds = new Set(saved.map(post => post.id));
+      const missing = examples.filter(post => !savedIds.has(post.id));
+      const withImages = saved.map(post => {
+        if (post.image !== undefined) return post;
+        const image = examples.find(example => example.id === post.id)?.image;
+        return image ? { ...post, image } : post;
+      });
+      if (!missing.length) return withImages;
+      return [...withImages, ...missing].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+    }
+
+    function activityPosts(club, showEmpty, preview = false) {
+      const posts = postsFor(club);
+      if (!posts.length) return showEmpty ? "<p>아직 등록된 활동 게시물이 없습니다.</p>" : "";
+      return `<section><h2>활동 게시물</h2>${posts.map(post => {
+        const image = imageSource(post.image);
+        const referenceDescription = image && exampleActivityImages[image];
+        const clubLabel = club.id === "enactus-hufs-seoul" ? "인액터스" : club.name;
+        return `<article class="detail activity-post">
+          <header class="post-header">${clubMark(club)}<div>
+            <strong>${escapeHtml(clubLabel)}</strong>
+            <small>${post.example ? "예시 게시물 · " : ""}<time datetime="${escapeHtml(post.date)}">${dateKey(Date.parse(post.date))}</time></small>
+          </div></header>
+          <h3>${escapeHtml(post.title)}</h3><p class="profile-text">${escapeHtml(post.body)}</p>
+          ${image ? `<figure class="post-media"><img class="post-image" src="${image}" alt="${referenceDescription ?? "게시물 첨부 이미지"}" loading="lazy">
+            ${referenceDescription ? "<figcaption>시연용 참고 이미지</figcaption>" : ""}</figure>` : ""}
+          ${postComments(club, post, preview)}
+        </article>`;
+      }).join("")}</section>`;
+    }
+
+    function postComments(club, post, preview) {
+      const comments = post.comments ?? [];
+      return `<details class="post-comments"><summary>댓글 ${comments.length}개</summary>
+        ${comments.length ? `<ul class="comment-list">${comments.map(comment => `<li>
+          <strong>${escapeHtml(comment.author)}</strong><small><time datetime="${escapeHtml(comment.date)}">${dateKey(Date.parse(comment.date))}</time></small>
+          <p class="profile-text">${escapeHtml(comment.body)}</p></li>`).join("")}</ul>` : "<p>아직 댓글이 없습니다.</p>"}
+        ${preview ? "" : `<form class="operator-form" data-comment-form data-club="${escapeHtml(club.id)}" data-post="${escapeHtml(post.id)}">
+          <label>이름<input name="author" maxlength="40" required></label>
+          <label>댓글<textarea name="body" maxlength="500" rows="2" required></textarea></label>
+          <div><button type="submit">댓글 등록</button></div><div role="status" data-comment-message></div>
+        </form>`}</details>`;
+    }
+
+    function saveComment(form) {
+      const club = findClub(form.dataset.club);
+      const message = form.querySelector("[data-comment-message]");
+      const data = new FormData(form);
+      const author = String(data.get("author") ?? "").trim();
+      const body = String(data.get("body") ?? "").trim();
+      if (!author || !body) { message.textContent = "이름과 댓글을 입력하세요."; return; }
+      const posts = club && postsFor(club);
+      const post = posts?.find(item => item.id === form.dataset.post);
+      if (!post) { message.textContent = "게시물을 찾을 수 없습니다."; return; }
+      const nextPost = { ...post, comments: [...(post.comments ?? []), { author, body, date: new Date().toISOString() }] };
+      const updated = { ...clubProfiles, [club.id]: { ...clubProfiles[club.id],
+        posts: posts.map(item => item.id === post.id ? nextPost : item) } };
+      try {
+        localStorage.setItem(profileStorageKey, JSON.stringify(updated));
+        clubProfiles = updated;
+      } catch { message.textContent = "브라우저 저장소에 댓글을 저장할 수 없습니다."; return; }
+      const details = form.closest(".post-comments");
+      details.outerHTML = postComments(club, nextPost, false);
+      const updatedDetails = [...app.querySelectorAll("[data-comment-form]")].find(item => item.dataset.post === post.id)?.closest("details");
+      if (updatedDetails) { updatedDetails.open = true; updatedDetails.querySelector("summary").focus(); }
+    }
+
+    const imageTypes = ["image/png", "image/jpeg", "image/webp"];
+    const maxImageBytes = 600 * 1024;
+
+    function imageSource(value) {
+      if (Object.values(clubLogos).includes(value) || Object.hasOwn(exampleActivityImages, value)) return value;
+      return typeof value === "string" && /^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(value) ? value : "";
+    }
+
+    function imageEditor(label, value) {
+      const image = imageSource(value);
+      return `<fieldset class="image-editor"><legend>${label}</legend>
+        <img class="image-preview" data-image-preview ${image ? `src="${image}"` : "hidden"} alt="선택한 이미지 미리보기">
+        <label>이미지 선택<input name="image" type="file" data-image-input accept="${imageTypes.join(",")}"></label>
+        <label class="image-remove"><input name="removeImage" type="checkbox" data-image-remove>저장 시 이미지 제거</label>
+        <small>PNG, JPG, WebP · 최대 600KB</small>
+      </fieldset>`;
+    }
+
+    async function readImageChange(data) {
+      if (data.has("removeImage")) return "";
+      const file = data.get("image");
+      if (!file?.size) return undefined;
+      if (!imageTypes.includes(file.type) || file.size > maxImageBytes) {
+        throw new Error("600KB 이하의 PNG, JPG, WebP 이미지를 선택하세요.");
+      }
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(imageSource(reader.result));
+        reader.onerror = () => reject(new Error("이미지 파일을 읽을 수 없습니다."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function previewImage(input) {
+      const form = input.form;
+      const preview = form.querySelector("[data-image-preview]");
+      const message = form.querySelector("[data-profile-message]");
+      const fileInput = form.querySelector("[data-image-input]");
+      const removeInput = form.querySelector("[data-image-remove]");
+      if (input === fileInput && fileInput.files.length) removeInput.checked = false;
+      const file = fileInput.files[0];
+      const remove = removeInput.checked;
+      const data = new FormData(form);
+      const club = findClub(form.dataset.profileId);
+      const saved = form.dataset.postId === undefined ? clubImage(club) :
+        postsFor(club).find(post => post.id === form.dataset.postId)?.image;
+      try {
+        const image = await readImageChange(data) ?? imageSource(saved);
+        if (fileInput.files[0] !== file || removeInput.checked !== remove) return;
+        if (image) preview.src = image;
+        else preview.removeAttribute("src");
+        preview.hidden = !image;
+        message.textContent = "";
+      } catch (error) { message.textContent = error.message; }
+    }
+
+    function clubActivity(club) {
+      return ` ${activityPosts(club, true)}${typeof clubProfiles[club.id]?.activities === "string" ?
+          (profileValue(club, "activities") ? `<section class="detail"><h2>주요 활동</h2><p class="profile-text">${escapeHtml(profileValue(club, "activities"))}</p></section>` : "") : club.highlights ? `<section class="detail"><h2>주요 활동</h2>
+          <ul>${club.highlights.map(([label, description]) => `<li><b>${label}</b> · ${description}</li>`).join("")}</ul>
+        </section>` : ""}${club.projects ? `<section class="detail"><h2>주요 프로젝트</h2>
+          ${club.projects.map(([name, summary, url, milestones]) => `<article>
+            <h3>${name}</h3><p>${summary}</p>
+            ${url ? `<p><a class="tag" href="${url}" target="_blank" rel="noopener noreferrer">프로젝트 인스타그램</a></p>` : ""}
+            <details><summary>연혁과 성과</summary><ul>${milestones.map(item => `<li>${item}</li>`).join("")}</ul></details>
+          </article>`).join("")}</section>` : ""}`;
+    }
+
+    function postForm(club, post) {
+      return `<form class="detail operator-form activity-post" data-profile-id="${club.id}" data-post-id="${post?.id ?? ""}">
+        <label>작성자 이름<input name="author" maxlength="40" placeholder="입력하지 않으면 동아리 운영진으로 표시" value="${escapeHtml(post?.author ?? "")}"></label>
+        <label>게시물 제목<input name="title" maxlength="120" required value="${escapeHtml(post?.title ?? "")}"></label>
+        <label>게시물 본문<textarea name="body" maxlength="5000" rows="5" required>${escapeHtml(post?.body ?? "")}</textarea></label>
+        ${imageEditor("게시물 썸네일", post?.image)}
+        <div><button type="submit">${post ? "게시물 수정 저장" : "게시물 올리기"}</button></div>
+        <div role="status" data-profile-message></div>
+      </form>`;
+    }
+
+    function personDetail(person) {
+      const tags = unique(person.records.map(r => r.club)).map(id =>
+        `<a class="tag" href="#club/${id}">${findClub(id).name}</a>`
+      ).join("");
+      return `<div class="save-row">
+          <div class="person-heading">${profileAvatar(person)}<div><h1>${person.name}</h1><small>가상 프로필</small></div></div>
+          ${saveButton("person", person)}
+        </div>
+        <p>${person.bio}</p>
+        ${person.graduationYear ? `<p>한국외국어대학교 · ${person.graduationYear}년 졸업</p>` : ""}
+        <p>예시 이메일 · ${person.email}</p>
+        ${person.occupation ? `<section class="detail" aria-label="경력">
+          <h2>경력</h2>
+          <div class="card">
+            <strong>${person.occupation}</strong>
+            <p>${person.employer}</p>
+            <small>${person.started} – 현재 · 재직 중</small>
+          </div>
+          ${(person.previousJobs ?? []).map(job => `<div class="card">
+            <strong>${job.occupation}</strong>
+            <p>${job.employer}</p>
+            <small>${job.started} – ${job.ended}</small>
+          </div>`).join("")}
+        </section>` : ""}
+        <div class="row">${tags}</div>
+        <h2>활동 히스토리</h2>${person.records.map(r =>
+          `<article class="card"><small>${r.term} · ${findClub(r.club).name}</small>
+           <strong>${r.role}</strong></article>`).join("")}`;
+    }
+
+    const profileStorageKey = "hufsclub.club-profiles.v1";
+    const profileFields = ["type", "activity", "overview", "meeting", "activities", "status"];
+    let clubProfiles = {};
+    try {
+      const saved = JSON.parse(localStorage.getItem(profileStorageKey));
+      if (saved && typeof saved === "object" && !Array.isArray(saved)) clubProfiles = saved;
+    } catch { /* Keep the built-in profiles available. */ }
+
+    function profileValue(club, field, fallback = "") {
+      const value = clubProfiles[club.id]?.[field];
+      return typeof value === "string" ? value : fallback;
+    }
+
+    function escapeHtml(value) {
+      const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+      return value.replace(/[&<>"']/g, character => entities[character]);
+    }
+
+    const addedClubsKey = "hufsclub.added-clubs.v1";
+    let addedClubs = [];
+    try {
+      const stored = JSON.parse(localStorage.getItem(addedClubsKey));
+      if (Array.isArray(stored)) addedClubs = stored;
+    } catch { /* The built-in club list remains available. */ }
+    clubs.push(...addedClubs);
+
+    function clubType(club) {
+      const type = profileValue(club, "type", club.type ?? "");
+      return clubTypes.slice(1).includes(type) ? type : "분류 확인 중";
+    }
+
+    function clubTypeField(selected) {
+      const options = clubTypes.slice(1).map(type =>
+        `<option value="${type}"${type === selected ? " selected" : ""}>${type}</option>`).join("");
+      return `<label>분류<select name="type" required><option value="">분류 선택</option>${options}</select></label>`;
+    }
+
+    function addClubForm() {
+      return `<section class="role-page"><a class="back" href="#operator">← 운영자 화면</a>
+        <h1>동아리 추가하기</h1>
+        <form class="detail operator-form" data-add-club>
+          <label>동아리 이름<input name="name" maxlength="80" required></label>
+          ${clubTypeField()}
+          <label>한 줄 소개<input name="activity" maxlength="150" required></label>
+          <label>상세 소개<textarea name="overview" rows="5" maxlength="3000" required></textarea></label>
+          <div><button type="submit">동아리 추가</button></div>
+          <p class="muted">추가한 동아리는 이 브라우저의 지원자 목록에 표시됩니다.</p>
+          <div role="status" data-add-message></div>
+        </form></section>`;
+    }
+
+    function saveNewClub(form) {
+      const data = new FormData(form);
+      const [name, activity, overview] = ["name", "activity", "overview"].map(field => String(data.get(field) ?? "").trim());
+      const message = form.querySelector("[data-add-message]");
+      const type = data.get("type");
+      if (!clubTypes.slice(1).includes(type)) { message.textContent = "동아리 분류를 선택하세요."; return; }
+      if (!name || !activity || !overview) { message.textContent = "이름과 소개를 모두 입력하세요."; return; }
+      const nameKey = value => value.normalize("NFKC").replace(/\s+/g, "").toLowerCase();
+      if (clubs.some(club => nameKey(club.name) === nameKey(name))) {
+        message.textContent = "이미 등록된 동아리입니다. 동아리 정보 업데이트하기에서 선택하세요."; return;
+      }
+      const id = "added-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+      const club = { id, name, type, activity, overview, jobs: [], sectors: [], days: [], dayNote: "정보 미등록", semesters: null, options: [] };
+      const updated = [...addedClubs, club];
+      try { localStorage.setItem(addedClubsKey, JSON.stringify(updated)); }
+      catch { message.textContent = "브라우저 저장소에 동아리를 등록할 수 없습니다."; return; }
+      addedClubs = updated;
+      clubs.push(club);
+      location.hash = "#operator/update/" + id;
+    }
+
+    const operatorDemoPassword = "HUFS2026";
+    const unlockedOperatorClubs = new Set();
+    let operatorQuery = "";
+
+    function updateOperatorResults() {
+      const query = operatorQuery.trim().normalize("NFKC").toLowerCase();
+      let count = 0;
+      for (const card of app.querySelectorAll("[data-operator-club]")) {
+        card.hidden = !card.dataset.operatorClub.normalize("NFKC").toLowerCase().includes(query);
+        if (!card.hidden) count++;
+      }
+      app.querySelector("[data-operator-count]").textContent = `${count}곳`;
+      app.querySelector("[data-operator-empty]").hidden = count > 0;
+    }
+
+    function operatorProfiles(club) {
+      const back = `<a class="back" href="#operator">← 운영자 화면</a>`;
+      if (!club) return `<section class="role-page operator-club-list">${back}<h1>동아리 정보 업데이트하기 <small data-operator-count role="status"></small></h1>
+        <div class="operator-heading"><label class="club-search">동아리 검색<input type="search" data-operator-search value="${escapeHtml(operatorQuery)}" placeholder="동아리 이름"></label>
+          <a class="tag" href="#operator/add">새 동아리 등록</a></div>
+        <p data-operator-empty hidden>검색어와 일치하는 동아리가 없습니다.</p>
+        <div class="card-grid">${clubs.filter(item => item.overview).map(item =>
+          `<a class="card" href="#operator/update/${item.id}" data-operator-club="${escapeHtml(item.name + " " + (item.searchAlias ?? ""))}">${clubMark(item)}<strong>${escapeHtml(item.name)}</strong></a>`
+        ).join("")}</div>
+        </section>`;
+      if (!unlockedOperatorClubs.has(club.id)) return `<section class="role-page">
+        <a class="back" href="#operator/update">← 동아리 선택</a>
+        <h1>${escapeHtml(club.name)} 편집</h1>
+        <form class="detail operator-form" data-operator-unlock="${club.id}">
+          <label>편집 비밀번호<input type="password" name="password" autocomplete="off" required></label>
+          <div><button type="submit">편집 화면 열기</button></div>
+          <p role="status" data-profile-message></p>
+        </form></section>`;
+      const activities = (club.highlights ?? []).map(([label, value]) => ` ${label} · ${value}`.trim()).join("\n");
+      return `<section class="role-page"><a class="back" href="#operator/update">← 동아리 선택</a>
+        <div class="operator-heading"><h1>${escapeHtml(club.name)} 정보 업데이트</h1>
+          <a class="tag" href="#club/${club.id}">지원자 화면 보기</a></div>
+        <nav class="operator-edit-nav" aria-label="동아리 편집 섹션">
+          <button type="button" data-operator-jump="basic">기본 정보</button>
+          <button type="button" data-operator-jump="activities">활동 정보</button>
+          <button type="button" data-operator-jump="posts">게시물</button>
+        </nav>
+        <form class="operator-form" data-profile-id="${club.id}">
+          <section class="detail operator-fields" data-operator-section="basic" tabindex="-1">
+            <h2>기본 정보</h2>
+            ${imageEditor("동아리 대표 이미지", clubImage(club))}
+            ${clubTypeField(clubType(club))}
+            <label>한 줄 소개<input name="activity" maxlength="150" required value="${escapeHtml(profileValue(club, "activity", club.activity))}"></label>
+            <label>상세 소개<textarea name="overview" rows="4" maxlength="3000" required>${escapeHtml(profileValue(club, "overview", club.overview))}</textarea></label>
+          </section>
+          <section class="detail operator-fields" data-operator-section="activities" tabindex="-1">
+            <h2>활동 정보</h2>
+            <label>정기 모임<textarea name="meeting" rows="2" maxlength="300">${escapeHtml(profileValue(club, "meeting", club.meeting))}</textarea></label>
+            <label>주요 활동<textarea name="activities" rows="6" maxlength="4000">${escapeHtml(profileValue(club, "activities", activities))}</textarea></label>
+            <label>최근 운영 상황<textarea name="status" rows="3" maxlength="1000" placeholder="예: 이번 달 프로젝트와 활동 변경 사항">${escapeHtml(profileValue(club, "status"))}</textarea></label>
+          </section>
+          <div class="row"><button type="submit">변경사항 저장</button></div>
+          <p class="muted">변경사항은 이 브라우저에 저장됩니다.</p>
+          <div role="status" data-profile-message></div>
+        </form>
+        <section class="operator-posts" data-operator-section="posts" tabindex="-1"><h2>활동 게시물 관리</h2>
+          <p role="status" data-post-confirmation></p>
+          <div data-post-editor>${operatorPostEditor(club)}</div>
+        </section></section>`;
+    }
+
+    function operatorPostEditor(club) {
+      return ` ${postForm(club)}
+        ${postsFor(club).map(post => `<details class="activity-post"><summary>수정 · ${escapeHtml(post.title)}</summary>${postForm(club, post)}</details>`).join("")}
+        <details><summary>지원자에게 표시되는 게시물 미리보기</summary>${activityPosts(club, true, true)}</details>`;
+    }
+
+    function roleSelection() {
+      return `<section class="role-page role-selection">
+        <div>
+          <h1>어떤 역할로 이용하시나요?</h1>
+          <div class="role-options">
+            <a class="card" href="#applicant">
+              <div><strong>지원자</strong><p>동아리와 선배를 찾고 지원 일정을 확인합니다.</p></div>
+              <img class="role-illustration" src="images/club-welcome.png" alt="" width="440" height="440">
+            </a>
+            <a class="card" href="#operator">
+              <div><strong>운영자</strong><p>동아리 정보를 관리하고 활동 소식을 올립니다.</p></div>
+              <img class="role-illustration" src="images/club-operator.png" alt="" width="240" height="240">
+            </a>
+          </div>
+        </div>
+      </section>`;
+    }
+
+    function render() {
+      const [page, id, tab] = location.hash.slice(1).split("/");
+      const club = page === "club" && findClub(id);
+      const person = page === "person" && people.find(p => p.id === id);
+      document.querySelector(".my-link").hidden = !(page === "applicant" || page === "my" || club || person);
+      if (page === "applicant" && (id === "clubs" || id === "people")) { fullApplicantList(id); return; }
+      if (page === "applicant" && id === "interests") state.mode = "career";
+      if (page === "applicant") { home(); return; }
+      if (page === "my" && (id === "clubs" || id === "people")) {
+        app.innerHTML = `<div class="my-page"><a class="back" href="#my">← 마이페이지</a>
+          <h1>맞춤 추천</h1><div class="detail">${recommendationGroup(id === "people" ? "person" : "club", true)}</div></div>`;
+        return;
+      }
+      if (page === "my") { app.innerHTML = myPage(); return; }
+      if (page === "operator" && id === "add") { app.innerHTML = addClubForm(); return; }
+      if (page === "operator" && id === "update") {
+        const editable = findClub(tab);
+        app.innerHTML = operatorProfiles(editable?.overview ? editable : undefined);
+        if (!editable?.overview) updateOperatorResults();
+        return;
+      }
+      if (page === "operator") {
+        app.innerHTML = `<section class="role-page"><a class="back" href="#home">← 역할 선택</a><h1>동아리 운영자</h1>
+          <div class="operator-actions">
+            <a class="card" href="#operator/update"><strong>동아리 정보 수정 →</strong><p>등록한 동아리의 소개, 활동 정보, 게시물을 관리합니다.</p></a>
+            <a class="card" href="#operator/add"><strong>새 동아리 등록 →</strong><p>이름, 분류, 소개를 입력해 동아리를 추가합니다.</p></a>
+          </div></section>`;
+        return;
+      }
+      if (!club && !person) { app.innerHTML = roleSelection(); return; }
+      app.innerHTML = club ? clubDetail(club, tab) :
+        `<a class="back" href="#applicant">← 지원자 탐색</a>${personDetail(person)}`;
+    }
+
+    app.addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      if (button.dataset.operatorJump) {
+        const section = app.querySelector(`[data-operator-section="${button.dataset.operatorJump}"]`);
+        section?.focus({ preventScroll: true });
+        section?.scrollIntoView({ block: "start" });
+        return;
+      }
+      const scrollList = button.dataset.scrollList;
+      if (scrollList) {
+        const track = app.querySelector(`#${scrollList}-preview`);
+        const step = track.children[1].offsetLeft - track.children[0].offsetLeft;
+        track.scrollBy({ left: step * Number(button.dataset.direction) });
+        return;
+      }
+      const { favorite, id, month, mode, key, value, type } = button.dataset;
+      if (favorite) {
+        const items = favorites[favorite];
+        favorites[favorite] = items.includes(id) ? items.filter(item => item !== id) : [...items, id];
+        try { localStorage.setItem(favoritesKey, JSON.stringify(favorites)); storageWarning = false; }
+        catch { storageWarning = true; }
+        render();
+        (app.querySelector(`[data-favorite="${favorite}"][data-id="${id}"]`) ?? app.querySelector(".my-link, a, button"))?.focus();
+        return;
+      }
+      if (month) {
+        const [year, currentMonth] = (calendarMonth ?? dateKey(Date.now()).slice(0, 7)).split("-").map(Number);
+        calendarMonth = new Date(Date.UTC(year, currentMonth - 1 + Number(month), 1)).toISOString().slice(0, 7);
+        render();
+        app.querySelector(`[data-month="${month}"]`)?.focus();
+        return;
+      }
+      const reset = button.hasAttribute("data-reset");
+      if (!mode && !type && !key && !reset) return;
+      if (mode) {
+        state.mode = state.mode === mode ? "" : mode;
+      } else if (type) {
+        state.type = type;
+      } else if (key) {
+        const selected = state[key];
+        if (selected.has(value)) selected.delete(value);
+        else {
+          if (key === "durations") selected.clear();
+          selected.add(value);
+        }
+      } else if (reset) {
+        if (state.mode === "career") {
+          state.jobs.clear();
+          state.sectors.clear();
+        } else {
+          state.days.clear();
+          state.type = "전체";
+          state.recruiting = false;
+          state.options.clear();
+          state.durations.clear();
+        }
+      }
+      if (key === "jobs" || key === "sectors" || (reset && state.mode === "career")) {
+        try {
+          localStorage.setItem(careerInterestsKey, JSON.stringify({ jobs: [...state.jobs], sectors: [...state.sectors] }));
+        } catch { /* Interests can still be used during the current visit. */ }
+      }
+      home();
+      const nextButton = [...app.querySelectorAll("button")].find(item =>
+        item.dataset.mode === mode && item.dataset.key === key &&
+        item.dataset.value === value && item.dataset.type === type &&
+        item.hasAttribute("data-reset") === reset);
+      if (nextButton) nextButton.focus();
+    });
+
+    app.addEventListener("submit", async event => {
+      const form = event.target;
+      if (form.hasAttribute("data-comment-form")) { event.preventDefault(); saveComment(form); return; }
+      if (form.hasAttribute("data-add-club")) { event.preventDefault(); saveNewClub(form); return; }
+      const unlockId = form.dataset.operatorUnlock;
+      if (unlockId) {
+        event.preventDefault();
+        if (!findClub(unlockId)?.overview) return;
+        if (new FormData(form).get("password") !== operatorDemoPassword) {
+          form.querySelector("[data-profile-message]").textContent = "비밀번호가 일치하지 않습니다.";
+          form.elements.password.select();
+          return;
+        }
+        unlockedOperatorClubs.add(unlockId);
+        render();
+        app.querySelector("[data-profile-id] input, [data-profile-id] select")?.focus();
+        return;
+      }
+      const id = form.dataset.profileId;
+      if (!id || !findClub(id)?.overview) return;
+      event.preventDefault();
+      if (!unlockedOperatorClubs.has(id)) return;
+      const submit = form.querySelector('button[type="submit"]');
+      if (submit.disabled) return;
+      const data = new FormData(form);
+      const message = form.querySelector("[data-profile-message]");
+      let image;
+      try {
+        submit.disabled = true;
+        image = await readImageChange(data);
+      } catch (error) {
+        message.textContent = error.message;
+        return;
+      } finally {
+        submit.disabled = false;
+      }
+      if (!form.isConnected) return;
+      const imageChange = image === undefined ? {} : { image };
+      if (form.dataset.postId !== undefined) {
+        const title = String(data.get("title") ?? "").trim();
+        const body = String(data.get("body") ?? "").trim();
+        const author = String(data.get("author") ?? "").trim();
+        if (!title || !body) { message.textContent = "게시물 제목과 본문을 입력하세요."; return; }
+        const posts = postsFor(findClub(id));
+        const postId = form.dataset.postId;
+        if (postId && !posts.some(post => post.id === postId)) { message.textContent = "게시물을 찾을 수 없습니다."; return; }
+        const fields = { title, body, author, ...imageChange };
+        const updatedPosts = postId ? posts.map(post => post.id === postId ? { ...post, ...fields } : post) :
+          [{ id: String(Date.now()) + "-" + Math.random().toString(36).slice(2), ...fields, date: new Date().toISOString() }, ...posts];
+        const updated = { ...clubProfiles, [id]: { ...clubProfiles[id], posts: updatedPosts } };
+        try {
+          localStorage.setItem(profileStorageKey, JSON.stringify(updated));
+          clubProfiles = updated;
+        } catch { message.textContent = "브라우저 저장소에 저장할 수 없습니다."; return; }
+        const panel = form.closest(".operator-posts");
+        const editor = panel.querySelector("[data-post-editor]");
+        editor.innerHTML = operatorPostEditor(findClub(id));
+        editor.querySelector("details:last-child").open = true;
+        editor.querySelector('input[name="title"]').focus();
+        panel.querySelector("[data-post-confirmation]").textContent = "수정이 완료되었습니다.";
+        return;
+      }
+      const values = Object.fromEntries(profileFields.map(field => [field, String(data.get(field) ?? "").trim()]));
+      if (!clubTypes.slice(1).includes(values.type)) { message.textContent = "동아리 분류를 선택하세요."; return; }
+      if (!values.activity || !values.overview) { message.textContent = "한 줄 소개와 상세 소개를 입력하세요."; return; }
+      const updated = { ...clubProfiles, [id]: { ...clubProfiles[id], ...values, ...imageChange } };
+      try {
+        localStorage.setItem(profileStorageKey, JSON.stringify(updated));
+        clubProfiles = updated;
+        const preview = form.querySelector("[data-image-preview]");
+        const savedImage = imageSource(clubImage(findClub(id)));
+        if (savedImage) preview.src = savedImage;
+        else preview.removeAttribute("src");
+        preview.hidden = !savedImage;
+        form.querySelector("[data-image-input]").value = "";
+        form.querySelector("[data-image-remove]").checked = false;
+        message.textContent = "저장했습니다. 지원자 화면에 반영되었습니다.";
+      } catch { message.textContent = "브라우저 저장소에 저장할 수 없습니다."; }
+    });
+
+    app.addEventListener("input", event => {
+      if (event.target.matches("[data-operator-search]")) {
+        operatorQuery = event.target.value;
+        updateOperatorResults();
+        return;
+      }
+      if (!event.target.matches("[data-club-search]")) return;
+      state.query = event.target.value;
+      updateResults();
+    });
+
+    app.addEventListener("change", event => {
+      if (event.target.matches("[data-image-input], [data-image-remove]")) { previewImage(event.target); return; }
+      if (!event.target.matches("[data-recruiting]")) return;
+      state.recruiting = event.target.checked;
+      home();
+      app.querySelector("[data-recruiting]").focus();
+    });
+
+    window.addEventListener("storage", event => {
+      if (event.key !== profileStorageKey) return;
+      try { clubProfiles = JSON.parse(event.newValue) ?? {}; } catch { return; }
+      if (location.hash.startsWith("#club/")) render();
+    });
+
+    window.addEventListener("hashchange", () => {
+      render();
+      window.scrollTo(0, 0);
+    });
+    render();
+  </script>
+</body>
+</html>
